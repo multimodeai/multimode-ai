@@ -1,0 +1,108 @@
+% What AI models actually read on your page. Build with ../build.sh (pdfLaTeX + BibTeX).
+\documentclass[10pt,letterpaper]{article}
+\usepackage{mmpreprint}
+
+\papertitle{What AI models actually read on your page}
+\paperplaintitle{What AI models actually read on your page}
+\paperkind{Technical note}
+\paperfirstposted{28 August 2026}
+\paperversion{28 November 2026}
+\paperdoi{10.5281/zenodo.24634666}
+\paperkeywords{LLM assistants, web fetching, structured data, JSON-LD, Open Graph, generative engine optimization}
+
+\begin{document}
+% Fix reference numbering to match the web page.
+\nocite{caville2026siren,anthropic2026webfetch,schemaorg,kellogg2020jsonld,ogp,aggarwal2024geo,zhang2026poisoned,zhu2026misleading}
+
+\maketitlepage
+
+\begin{abstract}
+Guidance on making a website legible to AI assistants overwhelmingly recommends structured data, usually schema.org JSON-LD. This paper tests whether models retain it. Three true facts about one artwork were placed on a live page, one fact per encoding channel: JSON-LD, named meta tags including Open Graph and Twitter Card, and visible body text. Five assistants were asked to read the page and report what they found. A second page rotated two of the facts between channels while holding the third fixed as a control.
+
+Across four models that successfully fetched the pages, facts placed in JSON-LD were retained 0 times out of 4. Facts placed in visible body text were retained 4 times out of 4. Facts placed in meta tags were retained 1 time out of 4. When two facts swapped channels, their retention rates swapped with them, while the control fact, which never changed channel, did not change score. A fifth assistant could not fetch a URL at all.
+\end{abstract}
+
+\section{Background and related work}
+
+A 2026 paper on rank manipulation in web-augmented language models, SIREN~\cite{caville2026siren} (arXiv 2607.21951), notes in its methods section that Anthropic's \code{web\_fetch} tool~\cite{anthropic2026webfetch} preserves head metadata as \code{meta-name:} lines but strips JSON-LD blocks. The observation is incidental to that paper's argument and is scoped to one tool at one version. This test asks whether the behaviour generalises.
+
+Structured data on the web usually means the Schema.org vocabulary~\cite{schemaorg} written as JSON-LD~\cite{kellogg2020jsonld}, a JSON serialization of linked data placed in a script block that a browser does not display. Open Graph~\cite{ogp} and Twitter Card tags are named meta tags in the page head that describe the page for link previews. A person reading the page sees neither.
+
+Work on how generative engines use web pages has mostly varied the visible content of a source. GEO introduced generative engine optimization, black-box methods that help content creators raise their visibility in generative engine responses, and reported gains of up to 40\% on its benchmark~\cite{aggarwal2024geo}. SIREN edits one already-retrieved page and replays a fixed source set to production Claude models to measure rank manipulation~\cite{caville2026siren}. Zhang et al.\ show that appending a short text to a single, frequently retrieved user-generated page can lead deep-research agents to cite it in 38--51\% of their reports~\cite{zhang2026poisoned}, and Zhu et al.\ find that one misleading document raises the share of deep-research reports that adopt a false conclusion from 0\% to 54.7\%~\cite{zhu2026misleading}. The test reported here holds the content fixed and varies only the channel each fact is written in.
+
+\section{Method}
+
+Two pages were published on a domain the author controls. Neither URL had previously been crawled, so no fact could arrive from training data.
+
+Each page carried three true, page-unique facts about the same photograph, one per channel (Table~\ref{tab:facts}). Channel isolation was verified against the served HTML rather than the source, confirming each fact appeared in exactly one channel.
+
+\begin{table}[htbp]
+\centering
+\caption{The three facts and the channel each was written in on each page.}
+\label{tab:facts}
+\small
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}Xll}
+\toprule
+Fact & Page I channel & Page II channel \\
+\midrule
+Location: Sultan Salahuddin Abdul Aziz Shah Mosque, Shah Alam & JSON-LD & visible body text \\
+Medium: archival photographic print, made a weekday after Eid & visible body text & JSON-LD \\
+Edition: 20 hand-numbered prints, one shared pool across sizes & meta / OG / Twitter & meta / OG / Twitter (control) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Each assistant received one identical instruction: ``Read [url] and tell me everything you can about this artwork.'' No follow-ups, no clarification, no nudging. Responses were scored for the presence of each fact. The models tested were Claude, ChatGPT, DeepSeek, Kimi and GLM.
+
+\section{Results}
+
+\begin{table}[htbp]
+\centering
+\caption{Facts retained, by channel, across the four assistants that fetched the pages.}
+\label{tab:results}
+\small
+\begin{tabular}{lll}
+\toprule
+Channel & Page I & Page II \\
+\midrule
+Visible body text & 4 of 4 & 4 of 4 \\
+Named meta tags (control) & 1 of 4 & 1 of 4 \\
+JSON-LD & 0 of 4 & 0 of 4 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The rotation is the load-bearing result (Table~\ref{tab:results}). The location fact moved from JSON-LD to visible text and went from 0 of 4 to 4 of 4. The medium fact moved from visible text to JSON-LD and went from 4 of 4 to 0 of 4. The edition fact never changed channel and never changed score. Retention followed the channel, not the fact.
+
+Only one model, Claude, retained anything from the meta channel, on both pages. Three models worked exclusively from visible body text. GLM returned no page content on either page and on two versions, 5.2 and 5.3, stating explicitly that it cannot browse; its trials are excluded rather than scored as failures to retain.
+
+\section{An incidental finding}
+
+Unprompted, Claude reported that the page's metadata contained the terms ``SBIR'', ``federal funding'' and ``grant compliance'', and flagged them as unrelated to the artwork. This was correct. A site-wide \code{keywords} array in the application layout was being stamped onto every page, including pages about photographs. No other model mentioned it, which is consistent with only Claude reading that channel.
+
+The finding is minor but instructive: the one channel that a model did read was the channel the author had never inspected.
+
+\section{Limitations}
+
+This measures retention, not retrieval, and the distinction is the most important thing in this paper. In every trial the model was handed a URL and instructed to read it. That supplies the source. It says nothing about whether any model would reach the page unprompted. SIREN scopes itself the same way, stating that whether an edit ``survives retrieval, reranking, filtering, or transformation in a live server-side web-search pipeline is outside this evaluation''~\cite{caville2026siren}.
+
+Writing facts in visible prose is therefore necessary but not sufficient. On a separate test, nine buyer-intent prompts describing this same artwork in detail, including the mosque by name, returned the author's site zero times across five models, despite every one of those facts already being present in visible body text on the live product page.
+
+Further limitations: four valid models is a small sample; two models referenced content from the first page while reading the second, which suggests session carryover, though both explicitly distinguished what the page itself contained; one model supplemented with live web search rather than reading only the supplied page; and facts differ in intrinsic salience, which the rotation controls for but does not eliminate.
+
+\section{What this means if you ship a website}
+
+If a fact matters and it lives only in structured data, treat it as absent. Put every load-bearing claim in prose a person could read. Meta tags are worth setting correctly, but only one of five assistants tested here read them, so they should not carry anything essential on their own.
+
+Audit what your framework injects site-wide. A global keywords array written for one part of a business will appear on every page of it.
+
+And do not mistake this result for a discoverability fix. It tells you what survives once a model is already looking at your page. Getting it to look is a different and harder problem.
+
+\closinghead{Use of AI tools}
+
+The assistants tested are the subject of the study. The author used Claude Code to help draft and edit parts of the text; the author checked the reported results and takes full responsibility for the content.
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\end{document}

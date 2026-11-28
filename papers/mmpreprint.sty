@@ -1,0 +1,133 @@
+% mmpreprint.sty: the shared layout for Multimode AI preprints.
+% One column, Times text, numbered sections, page numbers, an abstract set in
+% from both margins, and an unnumbered footnote on page 1 carrying the preprint
+% date, the DOI and the licence. Built with pdfLaTeX and BibTeX (TeX Live).
+%
+% Each paper sets these before \maketitlepage:
+%   \papertitle{...}      title as it should print (line breaks with \\ allowed)
+%   \paperplaintitle{...} the same title without line breaks, for PDF metadata
+%   \paperkind{...}       empty for a full paper, "Technical note" for a note
+%   \paperfirstposted{...} date the paper first went up, e.g. 26 November 2026
+%   \paperversion{...}    date of this version
+%   \paperdoi{...}        bare DOI, e.g. 10.5281/zenodo.24634662
+%   \paperkeywords{...}   comma-separated keywords, for PDF metadata
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{mmpreprint}[2026/11/28 Multimode AI preprint layout]
+
+\RequirePackage[T1]{fontenc}
+\RequirePackage[utf8]{inputenc}
+\RequirePackage{newtxtext,newtxmath}
+\RequirePackage[scaled=0.92]{beramono}
+\RequirePackage[letterpaper,textwidth=5.5in,textheight=9in,top=1in,headsep=0pt,footskip=0.45in]{geometry}
+\RequirePackage[protrusion=true,expansion=true]{microtype}
+\RequirePackage{titlesec}
+\RequirePackage{booktabs}
+\RequirePackage{array}
+\RequirePackage{tabularx}
+\RequirePackage{xcolor}
+\RequirePackage{graphicx}
+\RequirePackage{caption}
+\RequirePackage{enumitem}
+\RequirePackage{amsmath}
+\RequirePackage[numbers,sort&compress]{natbib}
+\RequirePackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\RequirePackage{xurl}
+\RequirePackage[hidelinks,hyperfootnotes=false]{hyperref}
+
+% Paragraphs: no indent, a small gap between paragraphs.
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.5pt plus 1pt}
+% Room to stretch lines that hold long unbreakable code words.
+\setlength{\emergencystretch}{1.5em}
+
+% Headings: numbered, bold, no colour, no capitals.
+\titleformat{\section}{\large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\normalsize\itshape}{\thesubsubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{14pt plus 3pt minus 2pt}{5pt plus 1pt}
+\titlespacing*{\subsection}{0pt}{10pt plus 2pt minus 2pt}{3pt plus 1pt}
+\titlespacing*{\subsubsection}{0pt}{8pt plus 2pt}{2pt}
+
+% Captions: small, "Table 1." / "Figure 1." in bold, left aligned.
+\captionsetup{font=small,labelfont=bf,labelsep=period,justification=justified,singlelinecheck=false}
+\captionsetup[table]{skip=4pt,position=top}
+\captionsetup[figure]{skip=6pt}
+
+% Lists and references.
+\setlist{itemsep=1pt,topsep=3pt}
+\setlength{\bibsep}{2pt plus 1pt}
+\renewcommand{\bibfont}{\small}
+
+% Code in running text: plain monospace, no background.
+\newcommand{\code}[1]{\texttt{#1}}
+
+% Series colours used by the figures (same as the web page).
+\definecolor{cgh}{HTML}{2F6DB5}
+\definecolor{caxi}{HTML}{C8641C}
+\definecolor{cmcp}{HTML}{7E4FB8}
+\definecolor{ctai}{HTML}{1F8A7A}
+
+% Page numbers centred at the foot of every page, page 1 included.
+\pagestyle{plain}
+
+% Title block fields.
+\newcommand{\mm@title}{}
+\newcommand{\mm@plaintitle}{}
+\newcommand{\mm@kind}{}
+\newcommand{\mm@firstposted}{}
+\newcommand{\mm@version}{}
+\newcommand{\mm@doi}{}
+\newcommand{\mm@keywords}{}
+\newcommand{\papertitle}[1]{\renewcommand{\mm@title}{#1}}
+\newcommand{\paperplaintitle}[1]{\renewcommand{\mm@plaintitle}{#1}}
+\newcommand{\paperkind}[1]{\renewcommand{\mm@kind}{#1}}
+\newcommand{\paperfirstposted}[1]{\renewcommand{\mm@firstposted}{#1}}
+\newcommand{\paperversion}[1]{\renewcommand{\mm@version}{#1}}
+\newcommand{\paperdoi}[1]{\renewcommand{\mm@doi}{#1}}
+\newcommand{\paperkeywords}[1]{\renewcommand{\mm@keywords}{#1}}
+
+% Unnumbered footnote (no mark in the text).
+\newcommand{\mm@plainfootnote}[1]{%
+  \begingroup
+  \renewcommand{\thefootnote}{}%
+  \renewcommand{\@makefntext}[1]{\noindent##1}%
+  \footnotetext{#1}%
+  \endgroup}
+
+\newcommand{\maketitlepage}{%
+  \hypersetup{
+    pdftitle={\mm@plaintitle},
+    pdfauthor={Hud Wahab},
+    pdfsubject={DOI \mm@doi},
+    pdfkeywords={\mm@keywords},
+    pdfcreator={pdfLaTeX},
+  }%
+  \thispagestyle{plain}%
+  \begin{center}
+    \ifx\mm@kind\@empty\else
+      {\normalsize\itshape \mm@kind\par}\vspace{6pt}%
+    \fi
+    \rule{\textwidth}{4pt}\par\vspace{10pt}%
+    {\LARGE\bfseries \mm@title\par}\vspace{8pt}%
+    \rule{\textwidth}{1pt}\par\vspace{16pt}%
+    {\bfseries Hud Wahab\par}%
+    Multimode AI, LLC\par
+    \texttt{hud@multimodeai.com}\par
+    {\small ORCID \href{https://orcid.org/0000-0001-9086-3384}{0000-0001-9086-3384}\par}%
+  \end{center}
+  \mm@plainfootnote{Preprint. First posted \mm@firstposted; this version \mm@version.
+    DOI \href{https://doi.org/\mm@doi}{\mm@doi}. Licensed under CC~BY~4.0.
+    Not peer reviewed.}%
+  \vspace{4pt}}
+
+% Abstract: centred heading, text set in 0.5in from each side.
+\renewenvironment{abstract}{%
+  \vspace{6pt}\begin{center}\large\bfseries Abstract\end{center}\vspace{-4pt}%
+  \list{}{\leftmargin=0.5in\rightmargin=0.5in\listparindent=0pt\parsep=4pt}%
+  \item\relax}{\endlist\vspace{4pt}}
+
+% A short unnumbered closing paragraph heading (availability, AI use).
+\newcommand{\closinghead}[1]{\subsection*{#1}}
+
+\endinput

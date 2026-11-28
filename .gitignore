@@ -42,3 +42,6 @@ content/promptkits/*.md
 
 # wrangler local state
 .wrangler/
+
+# LaTeX build output for papers/ (PDFs are copied to public/papers/)
+/papers/.build/

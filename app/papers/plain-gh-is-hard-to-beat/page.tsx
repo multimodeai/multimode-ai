@@ -28,12 +28,21 @@ export const metadata: Metadata = {
     description:
       "The two agent-specific tools cost more than plain gh. Across tools, cost followed the number of round trips between the agent and the tool far more than the size of each output.",
   },
+  // Set here so the site-wide keywords (written for another product) are not inherited.
+  keywords: [
+    "LLM agents",
+    "tool use",
+    "command-line interfaces",
+    "Model Context Protocol",
+    "token cost",
+    "benchmarks",
+  ],
   other: citationMeta(PAPER),
 };
 
-// Rendered once at build time. The body is the approved article's HTML, copied
-// unchanged from its <main> element, so the text, tables, bolding, figures and
-// references match the reviewed draft exactly. Styling lives in paper.css.
+// Rendered once at build time. The body is the article's HTML; the PDF is built
+// separately from papers/plain-gh-is-hard-to-beat/main.tex, so a change to the
+// text, tables or references belongs in both. Styling lives in paper.css.
 export const dynamic = "force-static";
 
 const body = fs.readFileSync(

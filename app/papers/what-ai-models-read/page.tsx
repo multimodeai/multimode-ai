@@ -15,6 +15,15 @@ export const metadata: Metadata = {
     url: "https://multimodeai.com/papers/what-ai-models-read",
     type: "article",
   },
+  // Set here so the site-wide keywords (written for another product) are not inherited.
+  keywords: [
+    "LLM assistants",
+    "web fetching",
+    "structured data",
+    "JSON-LD",
+    "Open Graph",
+    "generative engine optimization",
+  ],
   other: citationMeta(PAPER),
 };
 
@@ -24,17 +33,41 @@ const P = ({ children }: { children: React.ReactNode }) => (
 const H2 = ({ children }: { children: React.ReactNode }) => (
   <h2 className="mt-12 text-xl font-semibold">{children}</h2>
 );
+const H3 = ({ children }: { children: React.ReactNode }) => (
+  <h3 className="mt-8 text-base font-semibold">{children}</h3>
+);
 const Th = ({ children }: { children: React.ReactNode }) => (
   <th className="border-b px-3 py-2 text-left text-sm font-semibold">{children}</th>
 );
 const Td = ({ children }: { children: React.ReactNode }) => (
   <td className="border-b px-3 py-2 text-sm align-top">{children}</td>
 );
+const Caption = ({ children }: { children: React.ReactNode }) => (
+  <p className="mt-6 text-sm leading-relaxed">{children}</p>
+);
+const Ref = ({ n }: { n: string }) => <span>[{n}]</span>;
+const A = ({ href }: { href: string }) => (
+  <a className="underline break-all" href={href}>
+    {href}
+  </a>
+);
+const Doi = ({ doi }: { doi: string }) => (
+  <>
+    DOI{" "}
+    <a className="underline" href={`https://doi.org/${doi}`}>
+      {doi}
+    </a>
+  </>
+);
+
+// The PDF is built separately from papers/what-ai-models-read/main.tex; a
+// change to the text, tables or references belongs in both.
 
 export default function Page() {
   return (
     <main className="mx-auto max-w-3xl px-6 py-16">
-      <h1 className="text-3xl font-semibold leading-tight">
+      <p className="text-sm italic opacity-70">Technical note</p>
+      <h1 className="mt-2 text-3xl font-semibold leading-tight">
         What AI models actually read on your page
       </h1>
       <p className="mt-3 text-sm opacity-70">
@@ -62,14 +95,38 @@ export default function Page() {
         did not change score. A fifth assistant could not fetch a URL at all.
       </P>
 
-      <H2>1. Background</H2>
+      <H2>1. Background and related work</H2>
       <P>
-        A 2026 paper on rank manipulation in web-augmented language models, SIREN
-        (arXiv 2607.21951), notes in its methods section that Anthropic&apos;s{" "}
-        <code>web_fetch</code> tool preserves head metadata as{" "}
-        <code>meta-name:</code> lines but strips JSON-LD blocks. The observation
-        is incidental to that paper&apos;s argument and is scoped to one tool at
-        one version. This test asks whether the behaviour generalises.
+        A 2026 paper on rank manipulation in web-augmented language models, SIREN{" "}
+        <Ref n="1" /> (arXiv 2607.21951), notes in its methods section that
+        Anthropic&apos;s <code>web_fetch</code> tool <Ref n="2" /> preserves head
+        metadata as <code>meta-name:</code> lines but strips JSON-LD blocks. The
+        observation is incidental to that paper&apos;s argument and is scoped to
+        one tool at one version. This test asks whether the behaviour
+        generalises.
+      </P>
+      <P>
+        Structured data on the web usually means the Schema.org vocabulary{" "}
+        <Ref n="3" /> written as JSON-LD <Ref n="4" />, a JSON serialization of
+        linked data placed in a script block that a browser does not display.
+        Open Graph <Ref n="5" /> and Twitter Card tags are named meta tags in the
+        page head that describe the page for link previews. A person reading the
+        page sees neither.
+      </P>
+      <P>
+        Work on how generative engines use web pages has mostly varied the
+        visible content of a source. GEO introduced generative engine
+        optimization, black-box methods that help content creators raise their
+        visibility in generative engine responses, and reported gains of up to
+        40% on its benchmark <Ref n="6" />. SIREN edits one already-retrieved
+        page and replays a fixed source set to production Claude models to
+        measure rank manipulation <Ref n="1" />. Zhang et al. show that appending
+        a short text to a single, frequently retrieved user-generated page can
+        lead deep-research agents to cite it in 38&ndash;51% of their reports{" "}
+        <Ref n="7" />, and Zhu et al. find that one misleading document raises
+        the share of deep-research reports that adopt a false conclusion from 0%
+        to 54.7% <Ref n="8" />. The test reported here holds the content fixed
+        and varies only the channel each fact is written in.
       </P>
 
       <H2>2. Method</H2>
@@ -81,8 +138,12 @@ export default function Page() {
         Each page carried three true, page-unique facts about the same
         photograph, one per channel. Channel isolation was verified against the
         served HTML rather than the source, confirming each fact appeared in
-        exactly one channel.
+        exactly one channel (Table 1).
       </P>
+      <Caption>
+        Table 1. The three facts and the channel each was written in on each
+        page.
+      </Caption>
       <div className="mt-4 overflow-x-auto">
         <table className="w-full border-collapse">
           <tbody>
@@ -117,6 +178,10 @@ export default function Page() {
       </P>
 
       <H2>3. Results</H2>
+      <Caption>
+        Table 2. Facts retained, by channel, across the four assistants that
+        fetched the pages.
+      </Caption>
       <div className="mt-4 overflow-x-auto">
         <table className="w-full border-collapse">
           <tbody>
@@ -144,7 +209,7 @@ export default function Page() {
         </table>
       </div>
       <P>
-        The rotation is the load-bearing result. The location fact moved from
+        The rotation is the load-bearing result (Table 2). The location fact moved from
         JSON-LD to visible text and went from 0 of 4 to 4 of 4. The medium fact
         moved from visible text to JSON-LD and went from 4 of 4 to 0 of 4. The
         edition fact never changed channel and never changed score. Retention
@@ -175,16 +240,13 @@ export default function Page() {
 
       <H2>5. Limitations</H2>
       <P>
-        <strong>
-          This measures retention, not retrieval, and the distinction is the most
-          important thing in this paper.
-        </strong>{" "}
-        In every trial the model was handed a URL and instructed to read it. That
+        This measures retention, not retrieval, and the distinction is the most
+        important thing in this paper. In every trial the model was handed a URL and instructed to read it. That
         supplies the source. It says nothing about whether any model would reach
         the page unprompted. SIREN scopes itself the same way, stating that
         whether an edit &ldquo;survives retrieval, reranking, filtering, or
         transformation in a live server-side web-search pipeline is outside this
-        evaluation.&rdquo;
+        evaluation&rdquo; <Ref n="1" />.
       </P>
       <P>
         Writing facts in visible prose is therefore necessary but not sufficient.
@@ -219,21 +281,58 @@ export default function Page() {
         look is a different and harder problem.
       </P>
 
+      <H3>Use of AI tools</H3>
+      <P>
+        The assistants tested are the subject of the study. The author used
+        Claude Code to help draft and edit parts of the text; the author checked
+        the reported results and takes full responsibility for the content.
+      </P>
+
       <H2>References</H2>
-      <P>
-        Caville, E., Kayser, S., Layeghy, S., Sung, B., Dolnicar, S., Portmann,
-        M. (2026). SIREN: PAIR-Driven Preference Manipulation in Web-RAG
-        Recommenders. <a className="underline" href="https://arxiv.org/abs/2607.21951">arXiv:2607.21951</a>.
-      </P>
-      <P>
-        Zhang, T., Triedman, H., Shmatikov, V. (2026). Deep-Research Agents Can
-        Be Poisoned via User-Generated Content. <a className="underline" href="https://arxiv.org/abs/2605.24245">arXiv:2605.24245</a>.
-      </P>
-      <P>
-        Zhu, P., Li, L., Yang, L., Su, S., Shao, J. (2026). Is Deep Research
-        Reliable? Misleading Knowledge Induces False Conclusions.{" "}
-        <a className="underline" href="https://arxiv.org/abs/2607.20891">arXiv:2607.20891</a>.
-      </P>
+      <ol className="mt-4 list-decimal space-y-2 pl-6 text-sm leading-relaxed">
+        <li>
+          E. Caville, S. Kayser, S. Layeghy, B. Sung, S. Dolnicar and M.
+          Portmann. &ldquo;SIREN (Luring LLMs onto the Rocks): PAIR-Driven
+          Preference Manipulation in Web-RAG Recommenders.&rdquo;
+          arXiv:2607.21951, version 2, 21 August 2026.{" "}
+          <Doi doi="10.48550/arXiv.2607.21951" />.
+        </li>
+        <li>
+          Anthropic. &ldquo;Web fetch tool.&rdquo; Claude Platform
+          documentation.{" "}
+          <A href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-fetch-tool" />
+        </li>
+        <li>
+          Schema.org. Shared vocabulary for structured data on the web.{" "}
+          <A href="https://schema.org/" />
+        </li>
+        <li>
+          G. Kellogg, P.-A. Champin and D. Longley. &ldquo;JSON-LD 1.1: A
+          JSON-based Serialization for Linked Data.&rdquo; W3C Recommendation, 16
+          July 2020.{" "}
+          <A href="https://www.w3.org/TR/2020/REC-json-ld11-20200716/" />
+        </li>
+        <li>
+          &ldquo;The Open Graph protocol.&rdquo; <A href="https://ogp.me/" />
+        </li>
+        <li>
+          P. Aggarwal, V. Murahari, T. Rajpurohit, A. Kalyan, K. Narasimhan and
+          A. Deshpande. &ldquo;GEO: Generative Engine Optimization.&rdquo; In
+          Proceedings of the 30th ACM SIGKDD Conference on Knowledge Discovery
+          and Data Mining (KDD &rsquo;24), pages 5&ndash;16, 2024.{" "}
+          <Doi doi="10.1145/3637528.3671900" />.
+        </li>
+        <li>
+          T. Zhang, H. Triedman and V. Shmatikov. &ldquo;Deep-Research Agents Can
+          Be Poisoned via User-Generated Content.&rdquo; arXiv:2605.24245, 2026.{" "}
+          <Doi doi="10.48550/arXiv.2605.24245" />.
+        </li>
+        <li>
+          P. Zhu, L. Li, L. Yang, S. Su and J. Shao. &ldquo;Is Deep Research
+          Reliable? Misleading Knowledge Induces False Conclusions.&rdquo;
+          arXiv:2607.20891, 2026. <Doi doi="10.48550/arXiv.2607.20891" />.
+        </li>
+      </ol>
       <CiteThis paper={PAPER} />
     </main>
   );

@@ -1,9 +1,8 @@
 <header class="paper">
-<p class="readtime">Read time: about 30 minutes in full. The abstract and the boxed findings take 2.</p>
 <h1>Plain gh Is Hard to Beat: What It Costs an AI Agent to Read GitHub Through gh, gh-axi, GitHub's MCP Server and a Drop-in Replacement</h1>
 <p class="byline">Hud Wahab, Multimode AI</p>
 <p class="date">26 November 2026</p>
-<p class="status">Draft for review. Not yet peer reviewed.</p>
+<p class="status">Preprint. Not peer reviewed.</p>
 </header>
 
 <section class="abstract">
@@ -11,22 +10,11 @@
 <p>AI coding agents read GitHub either through a command-line tool or through a tool server that speaks the Model Context Protocol. Some GitHub tools are now designed specially for agents, on the claim that they cost fewer tokens than the tools people use. We tested that claim. We compared plain <code>gh</code>, GitHub's own command-line tool; <code>gh-axi</code>, the reference GitHub tool of the AXI design principles; GitHub's MCP server; and <code>gh-tai</code>, an unreleased drop-in replacement for <code>gh</code> that we built. Agents answered two separate sets of 42 read-only questions about public repositories. Each set was written and sealed before its first use, and a script graded every answer against GitHub's own data. We ran four Claude models with two repeats each: 2,688 runs in all. The two agent-specific tools cost more than plain <code>gh</code>. <code>gh-axi</code> used 1.5 to 2.5 times plain <code>gh</code>'s input tokens and GitHub's MCP server 2.1 to 2.5 times, and neither answered more questions correctly. <code>gh-tai</code> matched plain <code>gh</code> on correct answers on every model and on tokens on three of the four; on Claude Opus 5.5 it cost 7% to 9% more on both sets. Across tools, cost followed the number of round trips between the agent and the tool far more than the size of each output. A re-run of AXI's own published benchmark found that <code>gh-axi</code> used more tokens than plain <code>gh</code> on 14 of 17 tasks. Our main finding is a negative one for tool builders: plain <code>gh</code> is already very good for agents.</p>
 </section>
 
-<section class="findings" aria-label="Key findings in plain words">
-<h2>Key findings in plain words</h2>
-<ol>
-<li>The <code>gh</code> command that GitHub already ships is cheap for AI agents. On simple questions it gets the answer in the fewest steps possible, and agents never had to look up how to use it.</li>
-<li>The two GitHub tools built specially for agents cost about twice as much as plain <code>gh</code> in our tests, and did not answer more questions correctly.</li>
-<li>Our own replacement for <code>gh</code> tied with it. It did not beat it. On one of the four models it cost a little more, on both question sets.</li>
-<li>Cost comes from going back and forth. Every extra step re-sends the whole conversation to the model, about 15,000 tokens per step here. Making each tool output shorter saves far less than avoiding one step.</li>
-<li>If you build a tool for agents, test it against the plain tool first, on questions you have never seen, graded by a script. The plain tool is the hard rival.</li>
-</ol>
-</section>
-
 <h2>1. Introduction</h2>
 
 <p>An AI agent, in this paper, is a language model running in a loop. It reads a task, runs a command, reads what the command printed, and repeats until it can answer. Developers now hand agents everyday work on GitHub: check the latest release, find who opened an issue, count the pull requests merged last year. Every one of those steps costs tokens. A token is the unit a language model reads and is billed by, roughly four characters of English text. More tokens means a higher bill and a slower answer.</p>
 
-<p>There are two common ways for an agent to reach GitHub. The first is a command-line tool, or CLI: a program run by typing a command in a terminal, such as <code>gh issue list</code>. The second is the Model Context Protocol, or MCP: a standard way to offer an agent a set of named tools, each described by a schema the model reads before it calls the tool. GitHub ships both, the <code>gh</code> CLI and an MCP server.</p>
+<p>There are two common ways for an agent to reach GitHub. The first is a command-line tool, or CLI: a program run by typing a command in a terminal, such as <code>gh issue list</code>. The second is the Model Context Protocol, or MCP [7]: a standard way to offer an agent a set of named tools, each described by a schema the model reads before it calls the tool. GitHub ships both, the <code>gh</code> CLI and an MCP server.</p>
 
 <p>In March 2026 Kun Chen published AXI, a set of ten design principles for command-line tools meant for agents, together with <code>gh-axi</code>, a GitHub tool built on them, and a 425-run benchmark [1, 2]. The AXI site states the result as "100% task success at the lowest cost" [1]. The idea is attractive: if a tool is shaped for how agents read, agents should need fewer tokens than with tools shaped for people.</p>
 
@@ -412,21 +400,25 @@ Examples:
 
 <p><code>gh-tai</code> is unreleased. The two question sets remain sealed. For every run we kept the full agent transcript, every tool call and the grade. We thank Kun Chen for publishing the AXI benchmark with its tasks, conditions, grader and every trajectory, which made an exact re-run possible.</p>
 
+<h3>Use of AI tools</h3>
+
+<p>Claude models were the agents under test. The author used Claude Code to help write the measurement and grading scripts and to draft and edit parts of the text; the author checked the reported numbers against the run logs and takes full responsibility for the content.</p>
+
 <h2>References</h2>
 <ol class="refs">
 <li>K. Chen. "AXI: Agent eXperience Interface." Project site, 2026. <a href="https://axi.md/">https://axi.md/</a> (read 26 November 2026).</li>
 <li>K. Chen. "AXI Benchmark Study: Agent Interface Comparison (GitHub)." Study dated 21 March 2026, in the AXI repository, MIT licence. <a href="https://github.com/kunchenguid/axi/blob/main/bench-github/published-results/STUDY.md">https://github.com/kunchenguid/axi/blob/main/bench-github/published-results/STUDY.md</a></li>
-<li>K. Chen. gh-axi, the reference GitHub tool for AXI. <a href="https://github.com/kunchenguid/gh-axi">https://github.com/kunchenguid/gh-axi</a> (version 0.1.43 used).</li>
-<li>"Three grading hints pin point-in-time facts." Issue 117 in the AXI repository, re-run dated 26 July 2026. <a href="https://github.com/kunchenguid/axi/issues/117">https://github.com/kunchenguid/axi/issues/117</a></li>
-<li>GitHub CLI (gh). <a href="https://cli.github.com/">https://cli.github.com/</a> (version 2.86.0 used).</li>
-<li>GitHub MCP server. <a href="https://github.com/github/github-mcp-server">https://github.com/github/github-mcp-server</a> (remote endpoint <code>https://api.githubcopilot.com/mcp/</code>, default tool sets, 49 tools at the time of our runs).</li>
-<li>Model Context Protocol specification. <a href="https://modelcontextprotocol.io/">https://modelcontextprotocol.io/</a></li>
-<li>"TurnCost: Turns, Not Observations: Cache-Aware Loop Engineering for Coding Agents." arXiv:2610.15093, October 2026. <a href="https://arxiv.org/abs/2610.15093">https://arxiv.org/abs/2610.15093</a></li>
-<li>"Token Reduction Is Not Cost Reduction." arXiv:2607.12161, July 2026. <a href="https://arxiv.org/abs/2607.12161">https://arxiv.org/abs/2607.12161</a></li>
-<li>"Agentic Coding in the Wild: Characterizing GitHub Copilot Traces at Production Scale." arXiv:2608.00101, July 2026. <a href="https://arxiv.org/abs/2608.00101">https://arxiv.org/abs/2608.00101</a></li>
-<li>"The Scaffolding Matters More Than the Interface: A Controlled Comparison of MCP and CLI Tool Use Across Seven Agent Scaffoldings, Five Language Models, and One Software Task." arXiv:2608.08654, August 2026. <a href="https://arxiv.org/abs/2608.08654">https://arxiv.org/abs/2608.08654</a></li>
-<li>"Is Bash All You Need? An Empirical Study of Tool Interfaces for Enterprise Digital Worker Agents." arXiv:2609.11999, September 2026. <a href="https://arxiv.org/abs/2609.11999">https://arxiv.org/abs/2609.11999</a></li>
-<li>"SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering." arXiv:2405.15793, May 2024. <a href="https://arxiv.org/abs/2405.15793">https://arxiv.org/abs/2405.15793</a></li>
-<li>"Probable inference, the law of succession, and statistical inference." Journal of the American Statistical Association 22 (1927): 209-212. The source of the Wilson score interval.</li>
-<li>"The statistical sign test." Journal of the American Statistical Association 41 (1946): 557-566.</li>
+<li>K. Chen. "gh-axi: the reference GitHub tool for AXI." Software, 2026. <a href="https://github.com/kunchenguid/gh-axi">https://github.com/kunchenguid/gh-axi</a> (version 0.1.43 used).</li>
+<li>S. Lee. "bench-github: three grading hints pin point-in-time facts about a live repo, so published results can't be re-run." Issue 117 in the AXI repository, opened July 2026. <a href="https://github.com/kunchenguid/axi/issues/117">https://github.com/kunchenguid/axi/issues/117</a></li>
+<li>GitHub. "GitHub CLI (gh)." Software, 2026. <a href="https://cli.github.com/">https://cli.github.com/</a> (version 2.86.0 used).</li>
+<li>GitHub. "GitHub MCP Server." Software, 2026. <a href="https://github.com/github/github-mcp-server">https://github.com/github/github-mcp-server</a> (remote endpoint https://api.githubcopilot.com/mcp/, default tool sets, 49 tools at the time of our runs).</li>
+<li>Model Context Protocol. "Model Context Protocol Specification, version 2025-11-25." 2025. <a href="https://modelcontextprotocol.io/specification/2025-11-25">https://modelcontextprotocol.io/specification/2025-11-25</a></li>
+<li>P. Kumar and R. K. Pandey. "TurnCost: Turns, Not Observations: Cache-Aware Loop Engineering for Coding Agents." In Proceedings of the 1st International Workshop on PromptOps and Vibe Coding, pages 33-40, 2026. DOI <a href="https://doi.org/10.1145/3843779.3844635">10.1145/3843779.3844635</a>. arXiv:2610.15093.</li>
+<li>S. Weinberger and A. Hozez. "Token Reduction Is Not Cost Reduction." arXiv:2607.12161, 2026. DOI <a href="https://doi.org/10.48550/arXiv.2607.12161">10.48550/arXiv.2607.12161</a>.</li>
+<li>B. Liu, H. Qiu, Í. Goiri, R. Fonseca, R. Bianchini and E. Choukse. "Agentic Coding in the Wild: Characterizing GitHub Copilot Traces at Production Scale." arXiv:2608.00101, 2026. DOI <a href="https://doi.org/10.48550/arXiv.2608.00101">10.48550/arXiv.2608.00101</a>.</li>
+<li>M. Alier Forment, M. J. Casañ Guerrero, F. J. García-Peñalvo and J. Pereira. "The Scaffolding Matters More Than the Interface: A Controlled Comparison of MCP and CLI Tool Use Across Seven Agent Scaffoldings, Five Language Models, and One Software Task." arXiv:2608.08654, 2026. DOI <a href="https://doi.org/10.48550/arXiv.2608.08654">10.48550/arXiv.2608.08654</a>.</li>
+<li>H. Mak, S. Suresh, S. Bhatnagar, B. Wang, C. Methani and A. Gutierrez Munoz. "Is Bash All You Need? An Empirical Study of Tool Interfaces for Enterprise Digital Worker Agents." arXiv:2609.11999, 2026. DOI <a href="https://doi.org/10.48550/arXiv.2609.11999">10.48550/arXiv.2609.11999</a>.</li>
+<li>J. Yang, C. E. Jimenez, A. Wettig, K. Lieret, S. Yao, K. Narasimhan and O. Press. "SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering." In Advances in Neural Information Processing Systems 37 (NeurIPS 2024), pages 50528-50652, 2024. DOI <a href="https://doi.org/10.52202/079017-1601">10.52202/079017-1601</a>. arXiv:2405.15793.</li>
+<li>E. B. Wilson. "Probable Inference, the Law of Succession, and Statistical Inference." Journal of the American Statistical Association 22(158): 209-212, 1927. DOI <a href="https://doi.org/10.1080/01621459.1927.10502953">10.1080/01621459.1927.10502953</a>.</li>
+<li>W. J. Dixon and A. M. Mood. "The Statistical Sign Test." Journal of the American Statistical Association 41(236): 557-566, 1946. DOI <a href="https://doi.org/10.1080/01621459.1946.10501898">10.1080/01621459.1946.10501898</a>.</li>
 </ol>
