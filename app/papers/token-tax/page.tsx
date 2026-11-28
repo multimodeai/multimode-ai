@@ -383,17 +383,29 @@ export default function Page() {
         <Code>offset</Code>/<Code>limit</Code>, which a gate ignores by design.
       </P>
 
-      <H3>4.2 Cache reads dominate input-side tokens, universally</H3>
+      <H3>4.2 Cache reads dominate input tokens</H3>
       <Caption>
         Table 3. Gate-eligible reads and the cache-read share of input tokens,
-        per repository.
+        per repository. With cache writes left out, the share is cache reads
+        over uncached input plus cache reads; with cache writes counted, it is
+        cache reads over uncached input, cache writes and cache reads. The
+        second needs the totals in Table 2, which exist for mm-cli and bayanlab
+        only.
       </Caption>
       <Table>
         <thead>
           <tr>
+            <Th>{""}</Th>
+            <Th>{""}</Th>
+            <th colSpan={2} className="border-b px-3 py-2 text-center text-sm font-semibold">
+              Cache-read share of input tokens
+            </th>
+          </tr>
+          <tr>
             <Th>Repo</Th>
             <Th>Gate-eligible reads</Th>
-            <Th>Cache-read share of input tokens</Th>
+            <Th>Cache writes left out</Th>
+            <Th>Cache writes counted</Th>
           </tr>
         </thead>
         <tbody>
@@ -401,45 +413,56 @@ export default function Page() {
             <Td>mm-cli</Td>
             <Td>2.8%</Td>
             <Td>99.991%</Td>
+            <Td>95.0%</Td>
           </tr>
           <tr>
             <Td>prowasl</Td>
             <Td>5.6%</Td>
             <Td>99.996%</Td>
+            <Td>not recoverable</Td>
           </tr>
           <tr>
             <Td>bayanlab</Td>
             <Td>4.3%</Td>
             <Td>100.000%</Td>
+            <Td>98.5%</Td>
           </tr>
           <tr>
             <Td>kaya-editor</Td>
             <Td>7.7%</Td>
             <Td>99.999%</Td>
+            <Td>not recoverable</Td>
           </tr>
         </tbody>
       </Table>
       <P>
         The gate-eligible proportion varies by a factor of roughly 2.7 across
-        repositories (Table 3). The cache-read share does not vary meaningfully
-        at all: a single-session repository is indistinguishable from an
-        eight-session repository to four decimal places. We had predicted the
-        opposite: that low-history repositories would show materially less
-        re-sending. That prediction was wrong.
+        repositories (Table 3). With cache writes left out, the cache-read
+        share does not vary meaningfully: a single-session repository is
+        indistinguishable from an eight-session repository to four decimal
+        places. With cache writes counted, the share is 95.0% on mm-cli, with
+        eight sessions, and 98.5% on bayanlab, with one. We had predicted that
+        low-history repositories would show materially less re-sending. On both
+        measures that prediction was wrong: bayanlab re-sends at least as large
+        a share as mm-cli.
       </P>
 
       <H3>4.3 Tokens and dollars are differently distributed</H3>
       <P>
-        On mm-cli, cache reads are about 96% of tokens but about 63% of cost;
-        output tokens are about 0.22% of tokens but about 7.25% of cost. Any
-        argument conducted purely in tokens is therefore not an argument about
-        the invoice.
+        On mm-cli (Table 2), cache reads are 94.7% of all tokens but 54.7% of
+        cost; output tokens are 0.33% of tokens but 9.6% of cost. These cost
+        shares price every token in Table 2 at the Claude Opus 5 rates of
+        Section 3.4, with cache writes at 1.25 times input; the reporter itself
+        prices only Claude Opus 5 turns, and the mm-cli sessions also used other
+        models (Section 3.2). Any argument conducted purely in tokens is
+        therefore not an argument about the invoice.
       </P>
 
       <H3>4.4 The ceiling</H3>
       <Caption>
         Table 4. The ceiling: the most a free read gate could have saved, as a
-        share of all tokens.
+        share of all input tokens (uncached input, cache writes and cache reads;
+        output is left out, as the reporter computes it).
       </Caption>
       <Table>
         <thead>
@@ -624,11 +647,12 @@ export default function Page() {
       </P>
       <H3>6.2 Why the target is small</H3>
       <P>
-        Input-side tokens in agentic sessions are dominated (to better than
-        99.99% in every repository measured) by re-transmission of accumulated
-        conversation. File reads are a minor and non-recurring contributor. An
-        intervention confined to file reads addresses under 0.32% of the total
-        in the best case.
+        Input tokens in agentic sessions are dominated by re-transmission of
+        accumulated conversation: cache reads are over 99.99% of uncached input
+        plus cache reads in every repository measured, and 95.0% (mm-cli) and
+        98.5% (bayanlab) once cache writes are counted. File reads are a minor
+        and non-recurring contributor. An intervention confined to file reads
+        addresses under 0.32% of input tokens in the best case.
       </P>
 
       <H2>7. Limitations</H2>
@@ -655,12 +679,23 @@ export default function Page() {
         behind prowasl&rsquo;s figures was in the missing one. The read and
         token totals for prowasl and kaya-editor, and the dates, Claude Code
         versions and models of the nine missing sessions, are therefore not
-        reported. Three sets of mm-cli figures cannot be traced to the totals in
-        Table 2 either: the ceiling and the threshold comparison in Section 4.4,
-        which come from another run of the reporter that counted 35
-        gate-eligible reads rather than 34; the per-turn means in Table 5; and
-        the token and cost shares in Section 4.3. The outputs behind them are
-        not available.
+        reported, and the cache-read share with cache writes counted is given
+        for mm-cli and bayanlab only.
+      </P>
+      <P>
+        Some mm-cli figures differ from Table 2. The first version of this note
+        gave cache reads as about 96% of tokens and 63% of cost, and output as
+        about 0.22% of tokens and 7.25% of cost; those values do not follow from
+        Table 2, and the run behind them is not available. Section 4.3 now gives
+        the values recomputed from Table 2: 94.7%, 54.7%, 0.33% and 9.6%. The
+        first version also gave the cache-read share only with cache writes left
+        out, as over 99.99%; with them counted it is 95.0% on mm-cli and 98.5%
+        on bayanlab. The ceiling and the threshold comparison in Section 4.4
+        come from a run that counted 35 gate-eligible reads at 350 lines, one
+        more than Table 2, and that run&rsquo;s totals are not available. The
+        per-turn means in Table 5 do not match Table 2 either: the cache reads
+        in Table 2 divided by the mean context give 19,063 turns, while its
+        output divided by the mean output gives 19,375, about 1.6% more.
       </P>
       <P>
         Whether carrying conversation history is <em>worth</em> 6.6x per query is
