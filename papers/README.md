@@ -19,7 +19,8 @@ figures are `fig1.tex` and `fig2.tex` (pgfplots, drawn from the table data).
 ## Build
 
 Needs TeX Live 2024 or later (MacTeX on macOS) with pdfLaTeX, BibTeX and
-latexmk, and poppler's `pdffonts` for the font check.
+latexmk, and poppler's `pdffonts` for the font check (the script stops if
+`pdffonts` is missing).
 
 ```bash
 papers/build.sh               # all three
@@ -29,5 +30,6 @@ papers/build.sh token-tax     # one
 The script builds into `papers/.build/` (ignored by git), fails on overfull
 lines, undefined citations, Type 3 fonts or unembedded fonts, and copies each
 PDF to `public/papers/<slug>.pdf`. Timestamps are fixed with
-`SOURCE_DATE_EPOCH`, so unchanged sources rebuild to identical PDFs. Commit the
+`SOURCE_DATE_EPOCH` and the PDF ID with `\pdftrailerid` in `mmpreprint.sty`,
+so unchanged sources rebuild to identical PDFs in any checkout. Commit the
 regenerated PDFs together with the source change.

@@ -71,6 +71,35 @@ kaya-editor & JS/TS editor & 1 & yes \\
 \end{tabular}
 \end{table}
 
+The transcripts were read with the reporter on 13 and 14 September 2026. Three of the twelve session transcripts are still on the measurement machine; the other nine are not (Section~\ref{sec:limitations}). The three that remain record these dates, Claude Code versions and models:
+\begin{itemize}
+\item bayanlab, its only session: 11 and 12 September 2026; Claude Code 2.1.268; Claude Opus 5 and Claude Sonnet 5.
+\item prowasl, one of its two sessions: 11 and 12 September 2026; Claude Code 2.1.268; Claude Opus 5.
+\item mm-cli, one of its eight sessions: 13 April to 11 September 2026; Claude Code 2.1.101 to 2.1.247; Claude Opus 4.7, 4.8 and 5 and Claude Sonnet 4.6 and 5.
+\end{itemize}
+
+Table~\ref{tab:counts} gives the read and token counts per repository. The mm-cli row is the reporter's first run, on 13 September 2026, saved in the kit's README~\cite{wahab2026tokentaxkit}. The bayanlab row was recovered for this version by re-reading its surviving transcript with the released reporter, using only records dated before 14 September 2026. It reproduces the bayanlab figures in Tables~\ref{tab:share} and~\ref{tab:ceiling} except the counted-once ceiling, which comes out at 0.0031\% against 0.0030\%; the reporter sizes each file as it is on disk when run, not as it was when read.
+
+\begin{table}[htbp]
+\centering
+\caption{Read and token counts per repository, from the session transcripts. The prowasl and kaya-editor counts cannot be recovered (Section~\ref{sec:limitations}).}
+\label{tab:counts}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{Reads} & \multicolumn{4}{c}{Tokens} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-8}
+Repo & Total & Targeted & Gate-eligible & Input & Cache write & Cache read & Output \\
+\midrule
+mm-cli & 1,233 & 513 & 34 & 778,966 & 471,135,432 & 9,009,476,992 & 31,580,608 \\
+prowasl & \multicolumn{7}{c}{not recoverable} \\
+bayanlab & 46 & 28 & 2 & 2,092 & 6,652,560 & 447,472,880 & 900,918 \\
+kaya-editor & \multicolumn{7}{c}{not recoverable} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \subsection{The ceiling metric}
 
 For each read the gate would have intercepted we compute two bounds. \emph{Counted once} is the file's token cost charged one time, estimated at 4 characters per token; this under-counts, because content read into a session persists and is re-sent on subsequent turns. \emph{Counted every re-read} adds a cache read of those tokens on every subsequent turn the file is plausibly still in context. The second is the strongest honest case \emph{for} the gate.
@@ -111,10 +140,12 @@ kaya-editor & 7.7\% & 99.999\% \\
 The gate-eligible proportion varies by a factor of roughly 2.7 across repositories (Table~\ref{tab:share}). The cache-read share does not vary meaningfully at all: a single-session repository is indistinguishable from an eight-session repository to four decimal places. We had predicted the opposite: that low-history repositories would show materially less re-sending. That prediction was wrong.
 
 \subsection{Tokens and dollars are differently distributed}
+\label{sec:shares}
 
 On mm-cli, cache reads are about 96\% of tokens but about 63\% of cost; output tokens are about 0.22\% of tokens but about 7.25\% of cost. Any argument conducted purely in tokens is therefore not an argument about the invoice.
 
 \subsection{The ceiling}
+\label{sec:ceiling}
 
 \begin{table}[htbp]
 \centering
@@ -217,10 +248,13 @@ A savings counter measures tokens not transmitted under an assumed counterfactua
 Input-side tokens in agentic sessions are dominated (to better than 99.99\% in every repository measured) by re-transmission of accumulated conversation. File reads are a minor and non-recurring contributor. An intervention confined to file reads addresses under 0.32\% of the total in the best case.
 
 \section{Limitations}
+\label{sec:limitations}
 
 This is not a refutation of the published savings figure. Delegating a large read to a cheaper model plausibly does avoid most of those tokens; that claim may be accurate for the workload on which it was measured. What we measured is a different question: how often that arises on these machines, and how much of the bill it could touch.
 
-Nor is it a general claim about gating. It is four repositories, one machine, one assistant, one pricing regime, over a bounded period. Two of the four are independently checkable; two are not. Token counts for files are estimated at 4 characters per token, not tokenised exactly. The cache-write multiplier is assumed, not verified.
+Nor is it a general claim about gating. It is four repositories, one machine, one assistant, one pricing regime, on sessions read on 13 and 14 September 2026. Two of the four are independently checkable; two are not. Token counts for files are estimated at 4 characters per token, not tokenised exactly. The cache-write multiplier is assumed, not verified.
+
+Not every count behind the tables can be traced to a record. Nine of the twelve session transcripts are no longer on the measurement machine: seven of mm-cli's eight, one of prowasl's two and kaya-editor's only session. The prowasl session that remains made no \code{Read} calls before 14 September 2026, so every read behind prowasl's figures was in the missing one. The read and token totals for prowasl and kaya-editor, and the dates, Claude Code versions and models of the nine missing sessions, are therefore not reported. Three sets of mm-cli figures cannot be traced to the totals in Table~\ref{tab:counts} either: the ceiling and the threshold comparison in Section~\ref{sec:ceiling}, which come from another run of the reporter that counted 35 gate-eligible reads rather than 34; the per-turn means in Table~\ref{tab:enforce}; and the token and cost shares in Section~\ref{sec:shares}. The outputs behind them are not available.
 
 Whether carrying conversation history is \emph{worth} 6.6x per query is a judgement about the work being done, and this paper does not answer it. It establishes the price.
 

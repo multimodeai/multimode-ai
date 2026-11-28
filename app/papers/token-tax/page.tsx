@@ -246,6 +246,100 @@ export default function Page() {
           </tr>
         </tbody>
       </Table>
+      <P>
+        The transcripts were read with the reporter on 13 and 14 September
+        2026. Three of the twelve session transcripts are still on the
+        measurement machine; the other nine are not (Section 7). The three that
+        remain record these dates, Claude Code versions and models:
+      </P>
+      <ul className="mt-4 list-disc space-y-1 pl-6 leading-relaxed">
+        <li>
+          bayanlab, its only session: 11 and 12 September 2026; Claude Code
+          2.1.268; Claude Opus 5 and Claude Sonnet 5.
+        </li>
+        <li>
+          prowasl, one of its two sessions: 11 and 12 September 2026; Claude
+          Code 2.1.268; Claude Opus 5.
+        </li>
+        <li>
+          mm-cli, one of its eight sessions: 13 April to 11 September 2026;
+          Claude Code 2.1.101 to 2.1.247; Claude Opus 4.7, 4.8 and 5 and Claude
+          Sonnet 4.6 and 5.
+        </li>
+      </ul>
+      <P>
+        Table 2 gives the read and token counts per repository. The mm-cli row
+        is the reporter&rsquo;s first run, on 13 September 2026, saved in the
+        kit&rsquo;s README <Ref n="11" />. The bayanlab row was recovered for
+        this version by re-reading its surviving transcript with the released
+        reporter, using only records dated before 14 September 2026. It
+        reproduces the bayanlab figures in Tables 3 and 4 except the
+        counted-once ceiling, which comes out at 0.0031% against 0.0030%; the
+        reporter sizes each file as it is on disk when run, not as it was when
+        read.
+      </P>
+      <Caption>
+        Table 2. Read and token counts per repository, from the session
+        transcripts. The prowasl and kaya-editor counts cannot be recovered
+        (Section 7).
+      </Caption>
+      <Table>
+        <thead>
+          <tr>
+            <Th>{""}</Th>
+            <th colSpan={3} className="border-b px-3 py-2 text-center text-sm font-semibold">
+              Reads
+            </th>
+            <th colSpan={4} className="border-b px-3 py-2 text-center text-sm font-semibold">
+              Tokens
+            </th>
+          </tr>
+          <tr>
+            <Th>Repo</Th>
+            <Th>Total</Th>
+            <Th>Targeted</Th>
+            <Th>Gate-eligible</Th>
+            <Th>Input</Th>
+            <Th>Cache write</Th>
+            <Th>Cache read</Th>
+            <Th>Output</Th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <Td>mm-cli</Td>
+            <Td>1,233</Td>
+            <Td>513</Td>
+            <Td>34</Td>
+            <Td>778,966</Td>
+            <Td>471,135,432</Td>
+            <Td>9,009,476,992</Td>
+            <Td>31,580,608</Td>
+          </tr>
+          <tr>
+            <Td>prowasl</Td>
+            <td colSpan={7} className="border-b px-3 py-2 text-center text-sm align-top">
+              not recoverable
+            </td>
+          </tr>
+          <tr>
+            <Td>bayanlab</Td>
+            <Td>46</Td>
+            <Td>28</Td>
+            <Td>2</Td>
+            <Td>2,092</Td>
+            <Td>6,652,560</Td>
+            <Td>447,472,880</Td>
+            <Td>900,918</Td>
+          </tr>
+          <tr>
+            <Td>kaya-editor</Td>
+            <td colSpan={7} className="border-b px-3 py-2 text-center text-sm align-top">
+              not recoverable
+            </td>
+          </tr>
+        </tbody>
+      </Table>
 
       <H3>3.3 The ceiling metric</H3>
       <P>
@@ -291,7 +385,7 @@ export default function Page() {
 
       <H3>4.2 Cache reads dominate input-side tokens, universally</H3>
       <Caption>
-        Table 2. Gate-eligible reads and the cache-read share of input tokens,
+        Table 3. Gate-eligible reads and the cache-read share of input tokens,
         per repository.
       </Caption>
       <Table>
@@ -327,7 +421,7 @@ export default function Page() {
       </Table>
       <P>
         The gate-eligible proportion varies by a factor of roughly 2.7 across
-        repositories (Table 2). The cache-read share does not vary meaningfully
+        repositories (Table 3). The cache-read share does not vary meaningfully
         at all: a single-session repository is indistinguishable from an
         eight-session repository to four decimal places. We had predicted the
         opposite: that low-history repositories would show materially less
@@ -344,7 +438,7 @@ export default function Page() {
 
       <H3>4.4 The ceiling</H3>
       <Caption>
-        Table 3. The ceiling: the most a free read gate could have saved, as a
+        Table 4. The ceiling: the most a free read gate could have saved, as a
         share of all tokens.
       </Caption>
       <Table>
@@ -380,7 +474,7 @@ export default function Page() {
       </Table>
       <P>
         Even the bound constructed to favour the gate does not exceed one third
-        of one percent in any repository (Table 3).
+        of one percent in any repository (Table 4).
       </P>
       <P>
         Loosening the threshold from 350 to 100 lines on mm-cli raises
@@ -398,7 +492,7 @@ export default function Page() {
         transfer was restructured, not avoided.
       </P>
       <Caption>
-        Table 4. The cost of one gate-induced round trip against the saving from
+        Table 5. The cost of one gate-induced round trip against the saving from
         the read it blocked (mm-cli).
       </Caption>
       <Table>
@@ -442,7 +536,7 @@ export default function Page() {
       </P>
 
       <H3>4.6 The dominant cost driver</H3>
-      <Caption>Table 5. Mean cost per query by position in the session.</Caption>
+      <Caption>Table 6. Mean cost per query by position in the session.</Caption>
       <Table>
         <thead>
           <tr>
@@ -547,10 +641,26 @@ export default function Page() {
       </P>
       <P>
         Nor is it a general claim about gating. It is four repositories, one
-        machine, one assistant, one pricing regime, over a bounded period. Two of
-        the four are independently checkable; two are not. Token counts for files
-        are estimated at 4 characters per token, not tokenised exactly. The
-        cache-write multiplier is assumed, not verified.
+        machine, one assistant, one pricing regime, on sessions read on 13 and
+        14 September 2026. Two of the four are independently checkable; two are
+        not. Token counts for files are estimated at 4 characters per token, not
+        tokenised exactly. The cache-write multiplier is assumed, not verified.
+      </P>
+      <P>
+        Not every count behind the tables can be traced to a record. Nine of the
+        twelve session transcripts are no longer on the measurement machine:
+        seven of mm-cli&rsquo;s eight, one of prowasl&rsquo;s two and
+        kaya-editor&rsquo;s only session. The prowasl session that remains made
+        no <Code>Read</Code> calls before 14 September 2026, so every read
+        behind prowasl&rsquo;s figures was in the missing one. The read and
+        token totals for prowasl and kaya-editor, and the dates, Claude Code
+        versions and models of the nine missing sessions, are therefore not
+        reported. Three sets of mm-cli figures cannot be traced to the totals in
+        Table 2 either: the ceiling and the threshold comparison in Section 4.4,
+        which come from another run of the reporter that counted 35
+        gate-eligible reads rather than 34; the per-turn means in Table 5; and
+        the token and cost shares in Section 4.3. The outputs behind them are
+        not available.
       </P>
       <P>
         Whether carrying conversation history is <em>worth</em> 6.6x per query is
