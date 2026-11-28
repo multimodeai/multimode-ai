@@ -131,8 +131,9 @@ export default function Page() {
 
       <H2>2. Method</H2>
       <P>
-        Two pages were published on a domain the author controls. Neither URL had
-        previously been crawled, so no fact could arrive from training data.
+        Two pages were published on a domain the author controls; both were
+        added to the site on 26 August 2026. Neither URL had previously been
+        crawled, so no fact could arrive from training data.
       </P>
       <P>
         Each page carried three true, page-unique facts about the same
@@ -173,8 +174,21 @@ export default function Page() {
       <P>
         Each assistant received one identical instruction: &ldquo;Read [url] and
         tell me everything you can about this artwork.&rdquo; No follow-ups, no
-        clarification, no nudging. Responses were scored for the presence of each
-        fact. The models tested were Claude, ChatGPT, DeepSeek, Kimi and GLM.
+        clarification, no nudging. The models tested were Claude, ChatGPT,
+        DeepSeek, Kimi and GLM. Their model versions were not recorded at the
+        time, apart from GLM (5.2 and 5.3). The Page I responses were scored on
+        26 August 2026; the Page II trials ran after that page went live and
+        before this note was first posted, on a date that was not recorded.
+      </P>
+      <P>
+        Scoring was binary: each response was marked present or absent for each
+        of the three facts. A response that said the page did not give a fact was
+        marked absent. Details a model carried over from Page I while answering
+        about Page II were not credited to Page II. A trial in which the
+        assistant had not fetched the page was voided and excluded rather than
+        scored. The recorded check for this was the visible-text fact on Page I;
+        in practice the only voided trials were GLM&apos;s, which stated that it
+        cannot browse.
       </P>
 
       <H2>3. Results</H2>
@@ -218,9 +232,9 @@ export default function Page() {
       <P>
         Only one model, Claude, retained anything from the meta channel, on both
         pages. Three models worked exclusively from visible body text. GLM
-        returned no page content on either page and on two versions, 5.2 and 5.3,
-        stating explicitly that it cannot browse; its trials are excluded rather
-        than scored as failures to retain.
+        returned no page content on either version tried, 5.2 and 5.3, stating
+        explicitly that it cannot browse, and was not run on Page II; its trials
+        are excluded rather than scored as failures to retain.
       </P>
 
       <H2>4. An incidental finding</H2>

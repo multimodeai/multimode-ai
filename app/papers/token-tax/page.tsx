@@ -808,19 +808,6 @@ chmod +x hooks/size-gate.sh bin/token-tax
           <A href="https://github.com/multimodeai/token-tax-kit" />
         </li>
       </ol>
-
-      <H2>Guide and newsletter</H2>
-      <P>
-        Step-by-step instructions for running this on your own repository:{" "}
-        <a className="underline" href="/guides/token-tax">
-          the guide
-        </a>
-        . The narrative version:{" "}
-        <a className="underline" href="https://multimodeai.substack.com">
-          the Substack
-        </a>
-        .
-      </P>
       <CiteThis paper={PAPER} />
     </main>
   );
