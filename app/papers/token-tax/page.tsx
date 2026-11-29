@@ -1,5 +1,13 @@
 import type { Metadata } from "next";
 import { CiteThis, PaperLinks } from "@/components/PaperCitation";
+import {
+  Anchor,
+  PaperContents,
+  SiteLink,
+  contentsFrom,
+  textOf,
+} from "@/components/PaperNav";
+import { anchorId } from "@/lib/paper-anchors";
 import { PAPERS, citationMeta } from "@/lib/papers";
 
 const PAPER = PAPERS["token-tax"];
@@ -33,11 +41,17 @@ export const metadata: Metadata = {
 const P = ({ children }: { children: React.ReactNode }) => (
   <p className="mt-4 leading-relaxed">{children}</p>
 );
+// Headings and captions carry an id built from their label and a "#" link,
+// so a reader can link straight to a section, table or figure.
 const H2 = ({ children }: { children: React.ReactNode }) => (
-  <h2 className="mt-12 text-xl font-semibold">{children}</h2>
+  <h2 id={anchorId(textOf(children))} className="mt-12 text-xl font-semibold">
+    {children} <Anchor label={textOf(children)} what="section" />
+  </h2>
 );
 const H3 = ({ children }: { children: React.ReactNode }) => (
-  <h3 className="mt-8 text-base font-semibold">{children}</h3>
+  <h3 id={anchorId(textOf(children))} className="mt-8 text-base font-semibold">
+    {children} <Anchor label={textOf(children)} what="section" />
+  </h3>
 );
 const Th = ({ children }: { children: React.ReactNode }) => (
   <th className="border-b px-3 py-2 text-left text-sm font-semibold">{children}</th>
@@ -51,7 +65,9 @@ const Table = ({ children }: { children: React.ReactNode }) => (
   </div>
 );
 const Caption = ({ children }: { children: React.ReactNode }) => (
-  <p className="mt-6 text-sm leading-relaxed">{children}</p>
+  <p id={anchorId(textOf(children))} className="mt-6 text-sm leading-relaxed">
+    {children} <Anchor label={textOf(children)} what="table" />
+  </p>
 );
 // Code in running text: plain monospace, no background.
 const Code = ({ children }: { children: React.ReactNode }) => (
@@ -72,9 +88,41 @@ const Doi = ({ doi }: { doi: string }) => (
   </>
 );
 
+// The contents list: every section heading on this page, in order.
+const CONTENTS = contentsFrom([
+  "1. Motivation",
+  "2. Related work",
+  "3. Method",
+  ["3.1 Instruments"],
+  ["3.2 Corpus"],
+  ["3.3 The ceiling metric"],
+  ["3.4 Pricing"],
+  "4. Results",
+  ["4.1 Read gating is a small share of reads"],
+  ["4.2 Cache reads dominate input tokens"],
+  ["4.3 Tokens and dollars are differently distributed"],
+  ["4.4 The ceiling"],
+  ["4.5 The cost of enforcement"],
+  ["4.6 The dominant cost driver"],
+  "5. Errors made and corrected",
+  ["5.1 Binary line-counting"],
+  ["5.2 Unbounded persistence"],
+  ["5.3 Unvalidated hook output"],
+  ["5.4 Silent observe mode"],
+  ["5.5 Permission widening"],
+  "6. Discussion",
+  ["6.1 The two numbers measure different things"],
+  ["6.2 Why the target is small"],
+  "7. Limitations",
+  "8. Reproduction",
+  ["Use of AI tools"],
+  "References",
+]);
+
 export default function Page() {
   return (
     <main className="mx-auto max-w-3xl px-6 py-16">
+      <SiteLink />
       <p className="text-sm italic opacity-70">Technical note</p>
       <h1 className="mt-2 text-3xl font-semibold leading-tight">
         The Token Tax: measuring the ceiling on read-gating in agentic coding
@@ -126,6 +174,8 @@ export default function Page() {
         </a>
         .
       </P>
+
+      <PaperContents items={CONTENTS} />
 
       <H2>1. Motivation</H2>
       <P>

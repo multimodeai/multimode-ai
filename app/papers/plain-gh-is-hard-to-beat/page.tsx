@@ -3,6 +3,8 @@ import fs from "fs";
 import path from "path";
 import "./paper.css";
 import { CiteThis, PaperLinks } from "@/components/PaperCitation";
+import { PaperContents, SiteLink } from "@/components/PaperNav";
+import { anchorHtml } from "@/lib/paper-anchors";
 import { PAPERS, citationMeta } from "@/lib/papers";
 
 const PAPER = PAPERS["plain-gh-is-hard-to-beat"];
@@ -50,21 +52,28 @@ const body = fs.readFileSync(
   "utf8",
 );
 
-// The PDF link goes right after the paper's header (title, byline, date); the
-// article HTML itself is left unchanged.
+// The PDF link goes right after the paper's header (title, byline, date) and
+// the contents list right after the abstract. Every heading, table caption and
+// figure gets an id and a small anchor link (lib/paper-anchors.ts).
 const HEADER_END = "</header>";
 const headerIndex = body.indexOf(HEADER_END);
 const headerEnd = headerIndex === -1 ? 0 : headerIndex + HEADER_END.length;
 const header = body.slice(0, headerEnd);
-const article = body.slice(headerEnd);
+const { html: article, contents } = anchorHtml(body.slice(headerEnd));
+const ABSTRACT_END = "</section>";
+const abstractIndex = article.indexOf(ABSTRACT_END);
+const abstractEnd = abstractIndex === -1 ? 0 : abstractIndex + ABSTRACT_END.length;
 
 export default function Page() {
   return (
     <div className="ghp">
       <main>
+        <SiteLink />
         <div dangerouslySetInnerHTML={{ __html: header }} />
         <PaperLinks paper={PAPER} />
-        <div dangerouslySetInnerHTML={{ __html: article }} />
+        <div dangerouslySetInnerHTML={{ __html: article.slice(0, abstractEnd) }} />
+        <PaperContents items={contents} />
+        <div dangerouslySetInnerHTML={{ __html: article.slice(abstractEnd) }} />
         <CiteThis paper={PAPER} />
       </main>
     </div>

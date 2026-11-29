@@ -37,6 +37,9 @@
 .ghp pre code { background: none; padding: 0; font-size: inherit; white-space: inherit; }
 .ghp a { color: var(--link); text-decoration: underline; }
 .ghp a:hover { text-decoration: none; }
+.ghp a.anchor { color: var(--muted); text-decoration: none; }
+.ghp .paper-site-link a, .ghp .paper-contents a { color: var(--fg); }
+.ghp .paper-contents h2 { font-size: 1rem; margin: 0 0 6px; }
 .ghp strong, .ghp b { font-weight: 700; }
 .ghp .table-wrap { overflow-x: auto; margin: 6px 0; -webkit-overflow-scrolling: touch; }
 .ghp table { border-collapse: collapse; width: 100%; font-size: 14px; line-height: 1.4; font-variant-numeric: tabular-nums; }

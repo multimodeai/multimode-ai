@@ -1,5 +1,13 @@
 import type { Metadata } from "next";
 import { CiteThis, PaperLinks } from "@/components/PaperCitation";
+import {
+  Anchor,
+  PaperContents,
+  SiteLink,
+  contentsFrom,
+  textOf,
+} from "@/components/PaperNav";
+import { anchorId } from "@/lib/paper-anchors";
 import { PAPERS, citationMeta } from "@/lib/papers";
 
 const PAPER = PAPERS["what-ai-models-read"];
@@ -30,11 +38,17 @@ export const metadata: Metadata = {
 const P = ({ children }: { children: React.ReactNode }) => (
   <p className="mt-4 leading-relaxed">{children}</p>
 );
+// Headings and captions carry an id built from their label and a "#" link,
+// so a reader can link straight to a section, table or figure.
 const H2 = ({ children }: { children: React.ReactNode }) => (
-  <h2 className="mt-12 text-xl font-semibold">{children}</h2>
+  <h2 id={anchorId(textOf(children))} className="mt-12 text-xl font-semibold">
+    {children} <Anchor label={textOf(children)} what="section" />
+  </h2>
 );
 const H3 = ({ children }: { children: React.ReactNode }) => (
-  <h3 className="mt-8 text-base font-semibold">{children}</h3>
+  <h3 id={anchorId(textOf(children))} className="mt-8 text-base font-semibold">
+    {children} <Anchor label={textOf(children)} what="section" />
+  </h3>
 );
 const Th = ({ children }: { children: React.ReactNode }) => (
   <th className="border-b px-3 py-2 text-left text-sm font-semibold">{children}</th>
@@ -43,7 +57,9 @@ const Td = ({ children }: { children: React.ReactNode }) => (
   <td className="border-b px-3 py-2 text-sm align-top">{children}</td>
 );
 const Caption = ({ children }: { children: React.ReactNode }) => (
-  <p className="mt-6 text-sm leading-relaxed">{children}</p>
+  <p id={anchorId(textOf(children))} className="mt-6 text-sm leading-relaxed">
+    {children} <Anchor label={textOf(children)} what="table" />
+  </p>
 );
 const Ref = ({ n }: { n: string }) => <span>[{n}]</span>;
 const A = ({ href }: { href: string }) => (
@@ -63,9 +79,22 @@ const Doi = ({ doi }: { doi: string }) => (
 // The PDF is built separately from papers/what-ai-models-read/main.tex; a
 // change to the text, tables or references belongs in both.
 
+// The contents list: every section heading on this page, in order.
+const CONTENTS = contentsFrom([
+  "1. Background and related work",
+  "2. Method",
+  "3. Results",
+  "4. An incidental finding",
+  "5. Limitations",
+  "6. What this means if you ship a website",
+  ["Use of AI tools"],
+  "References",
+]);
+
 export default function Page() {
   return (
     <main className="mx-auto max-w-3xl px-6 py-16">
+      <SiteLink />
       <p className="text-sm italic opacity-70">Technical note</p>
       <h1 className="mt-2 text-3xl font-semibold leading-tight">
         What AI models actually read on your page
@@ -94,6 +123,8 @@ export default function Page() {
         swapped with them, while the control fact, which never changed channel,
         did not change score. A fifth assistant could not fetch a URL at all.
       </P>
+
+      <PaperContents items={CONTENTS} />
 
       <H2>1. Background and related work</H2>
       <P>
