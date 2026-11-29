@@ -285,7 +285,7 @@ An early reporter counted newline \emph{bytes} in binary files, reporting the fi
 
 \subsection{Unbounded persistence}
 
-The first ``counted every re-read'' implementation assumed a read file remains in context for the remainder of the session, producing \$722, 47\% of billed cost. This ignores compaction. Bounding at context resets yielded \$13.56, a 53x correction that went against our working hypothesis at the time, that re-reading files was a large cost, and that supports the finding that the ceiling is small.
+The first ``counted every re-read'' implementation assumed a read file remains in context for the remainder of the session, producing \$722, 47\% of billed cost. This ignores compaction. Bounding at context resets yielded \$13.56, a 53x correction. It went against our working hypothesis at the time, that re-reading files was a large cost, and supports the finding that the ceiling is small.
 
 \subsection{Unvalidated hook output}
 
