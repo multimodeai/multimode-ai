@@ -71,7 +71,7 @@ export default function Page() {
         What AI models actually read on your page
       </h1>
       <p className="mt-3 text-sm opacity-70">
-        Hud Wahab · Multimode AI · 28 August 2026
+        Hud Wahab · Multimode AI · 29 August 2026
       </p>
       <PaperLinks paper={PAPER} />
 
@@ -177,8 +177,9 @@ export default function Page() {
         clarification, no nudging. The models tested were Claude, ChatGPT,
         DeepSeek, Kimi and GLM. Their model versions were not recorded at the
         time, apart from GLM (5.2 and 5.3). The Page I responses were scored on
-        26 August 2026; the Page II trials ran after that page went live and
-        before this note was first posted, on a date that was not recorded.
+        26 August 2026; the Page II trials ran between 26 and 29 August 2026,
+        before this note was first posted, and their exact date was not
+        recorded.
       </P>
       <P>
         Scoring was binary: each response was marked present or absent for each

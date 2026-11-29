@@ -52,7 +52,7 @@ export const PAPERS = {
     slug: "what-ai-models-read",
     title: "What AI models actually read on your page",
     authors: [HUD],
-    date: "2026-08-28",
+    date: "2026-08-29",
     institution: INSTITUTION,
     bibKey: "wahab2026whatairead",
     doi: "10.5281/zenodo.24634666",
