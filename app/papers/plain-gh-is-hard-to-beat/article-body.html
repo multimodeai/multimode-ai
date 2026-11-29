@@ -7,18 +7,18 @@
 
 <section class="abstract">
 <h2>Abstract</h2>
-<p>AI coding agents read GitHub either through a command-line tool or through a tool server that speaks the Model Context Protocol. Some GitHub tools are now designed specially for agents, on the claim that they cost fewer tokens than the tools people use. We tested that claim. We compared plain <code>gh</code>, GitHub's own command-line tool; <code>gh-axi</code>, the reference GitHub tool of the AXI design principles; GitHub's MCP server; and <code>gh-tai</code>, an unreleased drop-in replacement for <code>gh</code> that we built. Agents answered two separate sets of 42 read-only questions about public repositories. Each set was written and sealed before its first use, and a script graded every answer against GitHub's own data. We ran four Claude models with two repeats each: 2,688 runs in all. The two agent-specific tools cost more than plain <code>gh</code>. <code>gh-axi</code> used 1.5 to 2.5 times plain <code>gh</code>'s input tokens and GitHub's MCP server 2.1 to 2.5 times, and neither answered more questions correctly. <code>gh-tai</code> matched plain <code>gh</code> on correct answers on every model and on tokens on three of the four; on Claude Opus 5.5 it cost 7% to 9% more on both sets. Across tools, cost followed the number of round trips between the agent and the tool far more than the size of each output. A re-run of AXI's own published benchmark found that <code>gh-axi</code> used more tokens than plain <code>gh</code> on 14 of 17 tasks. Our main finding is a negative one for tool builders: plain <code>gh</code> is already very good for agents.</p>
+<p>AI coding agents reach GitHub either through a command-line tool or through a tool server that implements the Model Context Protocol (MCP). Some GitHub tools are now built specifically for agents, on the claim that agents use fewer tokens with them than with tools designed for people. We compare four ways for an agent to read GitHub: plain <code>gh</code>, GitHub's own command-line tool; <code>gh-axi</code>, the reference GitHub tool of the AXI design principles; GitHub's MCP server; and <code>gh-tai</code>, an unreleased drop-in replacement for <code>gh</code> that we built. Agents answered two independent sets of 42 read-only questions about public repositories. Each set was written and sealed before its first use, and a script graded every answer against GitHub's own data. Four Claude models ran every question twice with every tool, 2,688 runs in all. Both agent-specific tools cost more than plain <code>gh</code>: <code>gh-axi</code> used 1.5 to 2.5 times plain <code>gh</code>'s input tokens and GitHub's MCP server 2.1 to 2.5 times, and neither answered more questions correctly. <code>gh-tai</code> matched plain <code>gh</code> on correct answers on every model and on tokens on three of the four; on Claude Opus 5.5 it cost 7% to 9% more on both sets. Across tools, cost tracked the number of round trips between agent and tool far more closely than the size of each output. A re-run of AXI's own published benchmark found that <code>gh-axi</code> used more tokens than plain <code>gh</code> on 14 of 17 tasks. On these read-only questions, the purpose-built tools we tested did not improve on plain <code>gh</code>.</p>
 </section>
 
 <h2>1. Introduction</h2>
 
-<p>An AI agent, in this paper, is a language model running in a loop. It reads a task, runs a command, reads what the command printed, and repeats until it can answer. Developers now hand agents everyday work on GitHub: check the latest release, find who opened an issue, count the pull requests merged last year. Every one of those steps costs tokens. A token is the unit a language model reads and is billed by, roughly four characters of English text. More tokens means a higher bill and a slower answer.</p>
+<p>An AI agent, in this paper, is a language model running in a loop. It reads a task, runs a command, reads what the command printed, and repeats until it can answer. Developers now hand agents everyday work on GitHub: check the latest release, find who opened an issue, count the pull requests merged last year. Every step adds input tokens, and more tokens mean a higher bill and a slower answer.</p>
 
-<p>There are two common ways for an agent to reach GitHub. The first is a command-line tool, or CLI: a program run by typing a command in a terminal, such as <code>gh issue list</code>. The second is the Model Context Protocol, or MCP [7]: a standard way to offer an agent a set of named tools, each described by a schema the model reads before it calls the tool. GitHub ships both, the <code>gh</code> CLI and an MCP server.</p>
+<p>There are two common ways for an agent to reach GitHub. The first is a command-line interface (CLI), called through the shell, for example <code>gh issue list</code>. The second is the Model Context Protocol (MCP) [7], which offers an agent a set of named tools, each described by a schema the model reads before calling it. GitHub ships both: the <code>gh</code> CLI and an MCP server.</p>
 
 <p>In March 2026 Kun Chen published AXI, a set of ten design principles for command-line tools meant for agents, together with <code>gh-axi</code>, a GitHub tool built on them, and a 425-run benchmark [1, 2]. The AXI site states the result as "100% task success at the lowest cost" [1]. The idea is attractive: if a tool is shaped for how agents read, agents should need fewer tokens than with tools shaped for people.</p>
 
-<p>We set out to build a tool that would beat both <code>gh</code> and <code>gh-axi</code>. Before measuring, we fixed a rule for keeping it: the new tool had to beat both rivals by more than chance, on more than one model. The tool, <code>gh-tai</code>, is a drop-in replacement for <code>gh</code>. It did not meet the rule. It tied with plain <code>gh</code>. Along the way we found that the agent-specific tools, <code>gh-axi</code> and GitHub's MCP server, cost about twice what plain <code>gh</code> costs.</p>
+<p>We set out to build a tool that would beat both <code>gh</code> and <code>gh-axi</code>. Before measuring, we fixed a rule for keeping it: the new tool had to beat both rivals by more than chance, on more than one model. The tool, <code>gh-tai</code>, is a drop-in replacement for <code>gh</code>, and it did not meet the rule: it tied with plain <code>gh</code>. The measurements also showed that the agent-specific tools, <code>gh-axi</code> and GitHub's MCP server, cost about twice what plain <code>gh</code> costs.</p>
 
 <p>This paper reports that result and the method behind it. We describe a measurement design for agent tools in which the questions are sealed before use and every answer is graded by a script. We report results on two independent question sets across four models. We report a re-run of AXI's own benchmark. And we explain, with our data and outside studies, why plain <code>gh</code> is hard to beat: the cost of an agent's work is set mainly by how many times it goes back and forth with a tool, and on most everyday questions plain <code>gh</code> already goes back and forth the minimum number of times.</p>
 
@@ -26,7 +26,7 @@
 
 <h3>2.1 Plain gh</h3>
 
-<p><code>gh</code> is GitHub's official command-line tool [5]. It covers issues, pull requests, releases, workflow runs, repositories and search, and it has a general <code>gh api</code> command that can call any part of GitHub's API, the interface programs use to ask GitHub for data. It can print JSON with <code>--json</code> and filter it with <code>--jq</code>. It was written for people, but it is old and widely used, so current models have seen a great deal of it in their training data. One known weakness matters for agents: list commands stop at a default row limit (30 rows for most lists) without saying the list was cut. An agent that counts the rows it got can report a page size as a total. We saw this in our re-run of AXI's benchmark (Section 4.6).</p>
+<p><code>gh</code> is GitHub's official command-line tool [5]. It covers issues, pull requests, releases, workflow runs, repositories and search, and it has a general <code>gh api</code> command that can call any part of GitHub's API. It can print JSON with <code>--json</code> and filter it with <code>--jq</code>. It was written for people, but it is old and widely used, so current models have seen a great deal of it in their training data. One known weakness matters for agents: list commands stop at a default row limit (30 rows for most lists) without saying the list was cut. An agent that counts the rows it got can report a page size as a total. We saw this in our re-run of AXI's benchmark (Section 4.6).</p>
 
 <h3>2.2 AXI and gh-axi</h3>
 
@@ -52,11 +52,11 @@
 
 <p>We used two question sets of 42 questions each. Each set has seven questions of each of six kinds: simple lookups, single fields, questions about a related object (such as a milestone or a branch), counts and rankings, "for each of the last N" questions, and questions whose answer is an error or an empty result (such as an issue that does not exist). Every question is a read. Each set covers seven public repositories that no earlier test of ours had used. Neither set uses AXI's benchmark repository, and the second set avoids the first set's repositories.</p>
 
-<p>Both sets are held out. A held-out set is a set of test questions kept away from the people building the tool, so the tool cannot be tuned to them. Each set was written by a separate agent session that did not read <code>gh-tai</code>'s code, help text or past results, and did not run it. Each set was then sealed: its files were fingerprinted with a cryptographic hash and made read-only, and the hash was checked before the first run, so any later edit would show. Each set was used once. The second set was written and sealed before the fixes in Section 2.4 were made.</p>
+<p>Both sets are held out from tool development, so <code>gh-tai</code> could not be tuned to them. Each set was written by a separate agent session that did not read <code>gh-tai</code>'s code, help text or past results, and did not run it. Each set was then sealed: its files were fingerprinted with a cryptographic hash and made read-only, and the hash was checked before the first run, so any later edit would show. Each set was used once. The second set was written and sealed before the fixes in Section 2.4 were made.</p>
 
 <p>Every question ends with the same instruction: give the answer on a final line that starts with <code>ANSWER:</code>. Questions about things that may not exist offer <code>not found</code> as an answer. An agent that cannot answer is told to write <code>ANSWER: unknown</code>.</p>
 
-<p>A script, never a language model, grades each answer against GitHub's own data, read through GitHub's API (the interface programs use to ask GitHub for data). Because live repositories change, the script reads the true answer twice: just before the agent starts, and again at grading. An answer passes if it matches either reading, and for counts any value between the two readings passes. Each run gets one of three grades: correct, confidently wrong (an answer that does not match), or no answer (including <code>unknown</code>).</p>
+<p>A script, never a language model, grades each answer against GitHub's own data, read through GitHub's API. Because live repositories change, the script reads the true answer twice: just before the agent starts, and again at grading. An answer passes if it matches either reading, and for counts any value between the two readings passes. Each run gets one of three grades: correct, confidently wrong (an answer that does not match), or no answer (including <code>unknown</code>).</p>
 
 <h3>3.2 Tools and instructions</h3>
 
@@ -90,9 +90,9 @@ Examples:
 
 <h3>3.6 Statistics</h3>
 
-<p>For success rates we report Wilson 95% ranges [14]. A Wilson range is an interval around a measured success rate that, with this many runs, very likely contains the true rate. It behaves sensibly near 0% and 100%, where simpler formulas give nonsense.</p>
+<p>For success rates we report Wilson 95% score intervals [14], shown as ranges in the tables; they stay well behaved near 0% and 100%.</p>
 
-<p>To compare two arms we used a paired sign test [15]. For each question we took the mean over its two repeats for each arm and asked which arm was cheaper. Gaps within 2% counted as ties; this band was fixed before these runs and has been used in all our earlier rounds. The sign test ignores ties and asks how often a split at least as lopsided as the one we saw would happen if the two arms were really equal. That probability is the p value. A small p (below 0.05 by convention) means the split is unlikely to be luck. A large p means the data cannot tell the arms apart; it does not prove they are equal. We tested correct answers the same way, counting only questions where one arm passed more often than the other.</p>
+<p>To compare two arms we used a paired sign test [15]. For each question we took the mean over its two repeats for each arm and asked which arm was cheaper. Gaps within 2% counted as ties; this band was fixed before these runs and has been used in all our earlier rounds. The sign test ignores ties. We read p below 0.05 as a difference unlikely to be chance; a larger p means the data cannot separate the two arms, which is weaker than showing they are equal. We tested correct answers the same way, counting only questions where one arm passed more often than the other.</p>
 
 <p>Our keep rule, fixed before the runs, was that <code>gh-tai</code> must beat both plain <code>gh</code> and <code>gh-axi</code> by more than chance, on more than one model.</p>
 
@@ -216,7 +216,7 @@ Examples:
 
 <p>On Sonnet, Haiku and Fable the two tools cannot be told apart. On Opus, <code>gh-tai</code> cost more on both sets: 7% more on the first (p = 0.02) and 9% more on the second (p = 0.06). Taken alone, the second result could be chance. Taken together with the first, we read it as a small real loss on Opus. Pooled over the four models, <code>gh-tai</code> leans slightly dearer on both sets. On no model and on neither set is <code>gh-tai</code> cheaper than plain <code>gh</code> by more than chance. The keep rule is not met.</p>
 
-<p>Most questions were ties for a simple reason. On the 14 lookup and single-field questions, all four models took exactly two round trips with both tools, in 56 of 56 question-model pairs: one command, then the answer. There is no step left to save. On the other four kinds, <code>gh-tai</code> saved half a round trip or more on 22 question-model pairs and cost that much on 27. No kind of question showed a reliable saving.</p>
+<p>Most questions were ties for a simple reason. On the 14 lookup and single-field questions, all four models took exactly two round trips with both tools, in 56 of 56 question-model pairs: one command, then the answer, which is the minimum. On the other four kinds, <code>gh-tai</code> saved half a round trip or more on 22 question-model pairs and cost that much on 27. No kind of question showed a reliable saving.</p>
 
 <h3>4.3 The first set</h3>
 
@@ -300,7 +300,7 @@ Examples:
 
 <p class="eq">tokens per run &asymp; 15,200 &times; round trips &minus; 8,500 &nbsp;&nbsp;(R&sup2; = 0.97)</p>
 
-<p>Each extra round trip went with about 15,200 more input tokens. An earlier fit of ours, over 465 individual runs of a similar benchmark with Claude Sonnet 4.6, found about 17,800 tokens per round trip and about 930 tokens per 1,000 characters of tool output (output is re-read on every later step; Section 6 notes how that run differs). By that fit, avoiding one round trip is worth as much as cutting about 19,000 characters of output. In that run, the median run of our earlier tool printed only about 1,400 characters of tool output in all. A tool that halves its output saves little; a tool that saves one step saves a lot.</p>
+<p>Each extra round trip went with about 15,200 more input tokens. An earlier fit of ours, over 465 individual runs of a similar benchmark with Claude Sonnet 4.6, found about 17,800 tokens per round trip and about 930 tokens per 1,000 characters of tool output (output is re-read on every later step; Section 6 notes how that run differs). By that fit, avoiding one round trip is worth as much as cutting about 19,000 characters of output. In that run, the median run of our earlier tool printed only about 1,400 characters of tool output in all.</p>
 
 <figure>
 <svg viewBox="0 0 640 380" role="img" aria-labelledby="fig2t">
@@ -392,7 +392,7 @@ Examples:
 
 <p>The reason is round trips. Each step re-sends the whole conversation, so the number of steps sets the cost, and plain <code>gh</code> already takes the fewest steps on most everyday questions because models know it well. A tool that wants to beat it has to remove steps on multi-step questions, and has to do so without adding help reads or detours that each cost a step of their own.</p>
 
-<p>For developers the practical advice is simple. If your agent reads GitHub, plain <code>gh</code> is a strong default. If you build a tool for agents, measure it against the plain tool first, on questions you have never seen, graded by a script, and count total input tokens and round trips. The plain tool is the rival that is hard to beat.</p>
+<p>In practice, plain <code>gh</code> is a strong default for agents that read GitHub. A tool built for agents is best measured against the plain tool first, on questions its builders have not seen, graded by a script, counting total input tokens and round trips.</p>
 
 <p>We have not yet tested writes, long multi-step investigations, other agent programs or other model families. Those are where a purpose-built tool might still earn its place.</p>
 
@@ -402,7 +402,7 @@ Examples:
 
 <h3>Use of AI tools</h3>
 
-<p>Claude models were the agents under test. The author used Claude Code to help write the measurement and grading scripts and to draft and edit parts of the text; the author checked the reported numbers against the run logs and takes full responsibility for the content.</p>
+<p>Claude models were the agents under test. Claude, used through Claude Code, also ran the measurements, analysed the data and drafted the text. The author reviewed and edited the text and checked the reported numbers against the kept run records.</p>
 
 <h2>References</h2>
 <ol class="refs">

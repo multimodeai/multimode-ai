@@ -15,7 +15,7 @@ const TITLE =
 export const metadata: Metadata = {
   title: `${TITLE} | Multimode AI`,
   description:
-    "Some GitHub tools are now designed specially for agents, on the claim that they cost fewer tokens than the tools people use. We tested that claim. Our main finding is a negative one for tool builders: plain gh is already very good for agents.",
+    "We compared plain gh, gh-axi, GitHub's MCP server and a drop-in replacement over 2,688 script-graded agent runs. The two agent-specific tools cost more than plain gh and answered no more questions correctly.",
   openGraph: {
     title: TITLE,
     description:

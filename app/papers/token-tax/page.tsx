@@ -15,11 +15,11 @@ const PAPER = PAPERS["token-tax"];
 export const metadata: Metadata = {
   title: "The Token Tax: measuring the ceiling on read-gating | Multimode AI",
   description:
-    "A plugin reported ~90% token savings. An independent benchmark of a comparable tool measured cost rising 7.6%. Four repositories, one clean-room gate, and an upper bound on what read-gating can ever save: 0.022%-0.319%.",
+    "A Claude Code plugin reported about 90% savings on bulk file reads; a JetBrains benchmark of a comparable tool measured median cost rising 7.6% at low reasoning effort. Across four repositories, the most a read gate could have saved is 0.022% to 0.319% of input tokens.",
   openGraph: {
     title: "The Token Tax: measuring the ceiling on read-gating",
     description:
-      "Cache reads are 99.99%+ of input tokens in all four repositories measured. The best case for a read gate is under a third of one percent. One gate-induced round trip costs 6.2x the read it prevented.",
+      "Cache reads are over 99.99% of uncached input plus cache reads in all four repositories measured, and 95.0% and 98.5% where cache writes could be counted. The best case for a read gate is under a third of one percent of input tokens, and one gate-induced round trip costs 6.2x the read it prevented.",
     url: "https://multimodeai.com/papers/token-tax",
     type: "article",
   },
@@ -105,17 +105,17 @@ const SECTIONS = {
   ceiling: "4.4 The ceiling",
   enforcement: "4.5 The cost of enforcement",
   costDriver: "4.6 The dominant cost driver",
-  errors: "5. Errors made and corrected",
-  lineCounting: "5.1 Binary line-counting",
-  persistence: "5.2 Unbounded persistence",
-  hookOutput: "5.3 Unvalidated hook output",
-  observeMode: "5.4 Silent observe mode",
-  permissionWidening: "5.5 Permission widening",
-  discussion: "6. Discussion",
-  twoNumbers: "6.1 The two numbers measure different things",
-  smallTarget: "6.2 Why the target is small",
-  limitations: "7. Limitations",
-  reproduction: "8. Reproduction",
+  errors: "A. Measurement pitfalls",
+  lineCounting: "A.1 Binary line-counting",
+  persistence: "A.2 Unbounded persistence",
+  hookOutput: "A.3 Unvalidated hook output",
+  observeMode: "A.4 Silent observe mode",
+  permissionWidening: "A.5 Permission widening",
+  discussion: "5. Discussion",
+  twoNumbers: "5.1 The two numbers measure different things",
+  smallTarget: "5.2 Why the target is small",
+  limitations: "6. Limitations",
+  reproduction: "7. Reproduction",
   aiUse: "Use of AI tools",
   references: "References",
 } as const;
@@ -136,12 +136,6 @@ const CONTENTS = contentsFrom([
   [SECTIONS.ceiling],
   [SECTIONS.enforcement],
   [SECTIONS.costDriver],
-  SECTIONS.errors,
-  [SECTIONS.lineCounting],
-  [SECTIONS.persistence],
-  [SECTIONS.hookOutput],
-  [SECTIONS.observeMode],
-  [SECTIONS.permissionWidening],
   SECTIONS.discussion,
   [SECTIONS.twoNumbers],
   [SECTIONS.smallTarget],
@@ -149,6 +143,12 @@ const CONTENTS = contentsFrom([
   SECTIONS.reproduction,
   [SECTIONS.aiUse],
   SECTIONS.references,
+  SECTIONS.errors,
+  [SECTIONS.lineCounting],
+  [SECTIONS.persistence],
+  [SECTIONS.hookOutput],
+  [SECTIONS.observeMode],
+  [SECTIONS.permissionWidening],
 ]);
 
 export default function Page() {
@@ -167,44 +167,16 @@ export default function Page() {
 
       <H2>Abstract</H2>
       <P>
-        A published Claude Code plugin reports token savings of roughly 90%
-        (~96 million tokens) by intercepting whole-file reads and delegating
-        them to a cheaper model. An independent JetBrains benchmark of a
-        comparable third-party tool (<Code>rtk</Code>) measured end-to-end cost
-        increasing by 7.6%. We reproduce the structural cause of this
-        discrepancy on four production repositories using a clean-room size
-        gate and a transcript-derived measurement tool.
+        Token-reduction tools for coding agents are usually judged by their own counters. A Claude Code plugin from Spotify reports mean savings of about 90% on bulk file reads, which it blocks and hands to a cheaper model. In an independent JetBrains benchmark of a comparable add-on, <Code>rtk</Code>, the tool&rsquo;s own counter reported 96.2 million tokens saved while the median cost per task rose 7.6% at low reasoning effort, with no change at high effort. We measure how much read-gating could save on four repositories, using a clean-room size gate and a reporter that reads Claude Code&rsquo;s session transcripts.
       </P>
       <P>
-        We find that read-gating is bounded far below the reported figure. Reads
-        a gate would intercept represent 2.8&ndash;7.7% of all reads, while
-        cache reads (the prior conversation re-sent on every turn) represent
-        over 99.99% of input-side tokens in all four repositories, with no
-        exceptions. We introduce a <em>ceiling</em> metric: an upper bound on
-        what a gate could save, computed from sessions already run and
-        deliberately constructed to favour the gate. The ceiling is
-        0.022%&ndash;0.319% of all tokens.
+        Reads a gate would intercept are 2.8&ndash;7.7% of all reads. Cache reads, the earlier conversation re-sent on every turn, are over 99.99% of input tokens in all four repositories when input is counted as uncached input plus cache reads. Counting cache writes as well, they are 95.0% on mm-cli and 98.5% on bayanlab; that figure could not be recovered for the other two repositories. We define a <em>ceiling</em>: an upper bound on what a gate could have saved in sessions that already ran, computed under assumptions that favour the gate. The ceiling is 0.022%&ndash;0.319% of all input tokens.
       </P>
       <P>
-        Against this, we measure the cost of a single gate-induced round trip at
-        6.2x the saving from the read it prevented. We identify the dominant
-        cost driver as conversation length rather than file content: a query in
-        a fresh session costs $0.07 versus $0.43 in an established one (6.6x),
-        an effect that plateaus under context compaction rather than growing
-        without bound.
+        A single gate-induced round trip costs 6.2 times the saving from the read it prevents. The main cost driver is conversation length: a query costs $0.07 in a fresh session and $0.43 in an established one (6.6x), and the increase levels off once context compaction begins.
       </P>
       <P>
-        We conclude that self-reported savings counters and billed cost are not
-        measuring the same quantity, and that the discrepancy is structural
-        rather than a defect in either measurement. Tooling is released under
-        MIT at{" "}
-        <a
-          className="underline"
-          href="https://github.com/multimodeai/token-tax-kit"
-        >
-          github.com/multimodeai/token-tax-kit
-        </a>
-        .
+        Self-reported savings counters and billed cost measure different quantities, so the two can disagree while both are accurate. The tooling is released under the MIT licence at <a className="underline" href="https://github.com/multimodeai/token-tax-kit">github.com/multimodeai/token-tax-kit</a>.
       </P>
 
       <PaperContents items={CONTENTS} />
@@ -286,10 +258,7 @@ export default function Page() {
 
       <H3>{SECTIONS.corpus}</H3>
       <P>
-        Four repositories in active use, chosen for stack diversity, not for
-        result. Two are public and independently reproducible; two are shown but
-        not re-runnable, and are reported in a separate trust tier for that
-        reason (Table 1).
+        Four repositories in active use, chosen for the variety of their stacks and without regard to results. Two are public and independently reproducible; two are shown but not re-runnable, and are reported in a separate trust tier for that reason (Table 1).
       </P>
       <Caption>Table 1. Corpus.</Caption>
       <Table>
@@ -331,7 +300,7 @@ export default function Page() {
       <P>
         The transcripts were read with the reporter on 13 and 14 September
         2026. Three of the twelve session transcripts are still on the
-        measurement machine; the other nine are not (Section 7). The three that
+        measurement machine; the other nine are not (Section 6). The three that
         remain record these dates, Claude Code versions and models:
       </P>
       <ul className="mt-4 list-disc space-y-1 pl-6 leading-relaxed">
@@ -363,7 +332,7 @@ export default function Page() {
       <Caption>
         Table 2. Read and token counts per repository, from the session
         transcripts. The prowasl and kaya-editor counts cannot be recovered
-        (Section 7).
+        (Section 6).
       </Caption>
       <Table>
         <thead>
@@ -425,13 +394,7 @@ export default function Page() {
 
       <H3>{SECTIONS.ceilingMetric}</H3>
       <P>
-        For each read the gate would have intercepted we compute two bounds.{" "}
-        <em>Counted once</em> is the file&rsquo;s token cost charged one time,
-        estimated at 4 characters per token; this under-counts, because content
-        read into a session persists and is re-sent on subsequent turns.{" "}
-        <em>Counted every re-read</em> adds a cache read of those tokens on
-        every subsequent turn the file is plausibly still in context. The second
-        is the strongest honest case <em>for</em> the gate.
+        For each read the gate would have intercepted we compute two bounds. <em>Counted once</em> is the file&rsquo;s token cost charged one time, estimated at 4 characters per token; this under-counts, because content read into a session persists and is re-sent on subsequent turns. <em>Counted every re-read</em> adds a cache read of those tokens on every subsequent turn the file is plausibly still in context. The second is the most favourable case for the gate that the data allow.
       </P>
       <P>
         Two bounds keep it defensible: accumulation stops at a context reset (a
@@ -440,10 +403,7 @@ export default function Page() {
         file, since the file cannot reside in a context smaller than itself.
       </P>
       <P>
-        Both bounds assume the gate is free: never refuses wrongly, never
-        triggers a re-read, never adds a turn. This is false in practice. It is
-        assumed deliberately, so the result is an upper bound rather than an
-        estimate.
+        Both bounds assume the gate is free: that it makes no wrong refusals and causes no extra reads or turns. This is false in practice; we assume it so that the result is an upper bound.
       </P>
 
       <H3>{SECTIONS.pricing}</H3>
@@ -518,26 +478,12 @@ export default function Page() {
         </tbody>
       </Table>
       <P>
-        The gate-eligible proportion varies by a factor of roughly 2.7 across
-        repositories (Table 3). With cache writes left out, the cache-read
-        share does not vary meaningfully: a single-session repository is
-        indistinguishable from an eight-session repository to four decimal
-        places. With cache writes counted, the share is 95.0% on mm-cli, with
-        eight sessions, and 98.5% on bayanlab, with one. We had predicted that
-        low-history repositories would show materially less re-sending. On both
-        measures that prediction was wrong: bayanlab re-sends at least as large
-        a share as mm-cli.
+        The gate-eligible proportion varies by a factor of roughly 2.7 across repositories (Table 3). With cache writes left out, the cache-read share does not vary meaningfully: a single-session repository is indistinguishable from an eight-session repository to four decimal places. With cache writes counted, the share is 95.0% on mm-cli, with eight sessions, and 98.5% on bayanlab, with one. We had expected low-history repositories to re-send materially less, but on both measures bayanlab re-sends at least as large a share as mm-cli.
       </P>
 
       <H3>{SECTIONS.tokensAndDollars}</H3>
       <P>
-        On mm-cli (Table 2), cache reads are 94.7% of all tokens but 54.7% of
-        cost; output tokens are 0.33% of tokens but 9.6% of cost. These cost
-        shares price every token in Table 2 at the Claude Opus 5 rates of
-        Section 3.4, with cache writes at 1.25 times input; the reporter itself
-        prices only Claude Opus 5 turns, and the mm-cli sessions also used other
-        models (Section 3.2). Any argument conducted purely in tokens is
-        therefore not an argument about the invoice.
+        On mm-cli (Table 2), cache reads are 94.7% of all tokens but 54.7% of cost; output tokens are 0.33% of tokens but 9.6% of cost. These cost shares price every token in Table 2 at the Claude Opus 5 rates of Section 3.4, with cache writes at 1.25 times input; the reporter itself prices only Claude Opus 5 turns, and the mm-cli sessions also used other models (Section 3.2). Token shares alone are therefore a poor guide to cost.
       </P>
 
       <H3>{SECTIONS.ceiling}</H3>
@@ -590,11 +536,7 @@ export default function Page() {
 
       <H3>{SECTIONS.enforcement}</H3>
       <P>
-        With the gate in <Code>enforce</Code> mode a denied read is recoverable:
-        the model reissues a targeted read. Observed recovery, from transcripts:
-        one denied full read followed by two ranged reads. Three round trips to
-        obtain a file requested once. The complete file was ultimately read; the
-        transfer was restructured, not avoided.
+        With the gate in <Code>enforce</Code> mode a denied read is recoverable: the model reissues a targeted read. In the observed recovery, from transcripts, one denied full read was followed by two ranged reads, so three round trips were spent on a file requested once, and the whole file was still read in the end.
       </P>
       <Caption>
         Table 5. The cost of one gate-induced round trip against the saving from
@@ -672,51 +614,6 @@ export default function Page() {
         monotonically rising per-query cost) is wrong, and we initially held it.
       </P>
 
-      <H2>{SECTIONS.errors}</H2>
-      <P>
-        Reported because the paper&rsquo;s claim is about measurement discipline.
-      </P>
-      <H3>{SECTIONS.lineCounting}</H3>
-      <P>
-        An early reporter counted newline <em>bytes</em> in binary files,
-        reporting the five largest intercept candidates as four photographs and
-        a PDF. Corrected via <Code>file --mime-encoding</Code>; the honest count
-        fell from 98 to 34. A first attempt using a NUL-byte grep returned
-        inverted results on macOS.
-      </P>
-      <H3>{SECTIONS.persistence}</H3>
-      <P>
-        The first &ldquo;counted every re-read&rdquo; implementation assumed a
-        read file remains in context for the remainder of the session, producing
-        $722, 47% of billed cost. This ignores compaction. Bounding at context
-        resets yielded $13.56, a 53x correction, in the direction that weakened
-        our thesis.
-      </P>
-      <H3>{SECTIONS.hookOutput}</H3>
-      <P>
-        The gate initially emitted <Code>{`{"decision":"block",...}`}</Code>,
-        verified by piping JSON to the script by hand. Claude Code rejects that
-        schema; the correct form wraps <Code>permissionDecision</Code> in{" "}
-        <Code>hookSpecificOutput</Code>. The rejected hook failed open: reads
-        proceeded. Piping into a script validates the script, not the
-        integration.
-      </P>
-      <H3>{SECTIONS.observeMode}</H3>
-      <P>
-        Observe mode logged and allowed with no session-visible output, making
-        correct operation indistinguishable from a failed hook. It now emits a
-        message on every would-be interception.
-      </P>
-      <H3>{SECTIONS.permissionWidening}</H3>
-      <P>
-        The gate&rsquo;s allow path initially emitted{" "}
-        <Code>permissionDecision: &quot;allow&quot;</Code>, which does not mean
-        &ldquo;do not block&rdquo;; it auto-approves, bypassing the permission
-        prompt the user would otherwise receive. A measurement instrument must
-        not widen permissions as a side effect of observation. It now exits
-        silently.
-      </P>
-
       <H2>{SECTIONS.discussion}</H2>
       <H3>{SECTIONS.twoNumbers}</H3>
       <P>
@@ -746,11 +643,7 @@ export default function Page() {
         these machines, and how much of the bill it could touch.
       </P>
       <P>
-        Nor is it a general claim about gating. It is four repositories, one
-        machine, one assistant, one pricing regime, on sessions read on 13 and
-        14 September 2026. Two of the four are independently checkable; two are
-        not. Token counts for files are estimated at 4 characters per token, not
-        tokenised exactly. The cache-write multiplier is assumed, not verified.
+        Nor is it a general claim about gating. The data come from four repositories on a single machine, all run with Claude Code and priced at one set of rates, in sessions read on 13 and 14 September 2026. Two of the four repositories are independently checkable and two are not. File token counts are estimates at 4 characters per token, and the cache-write multiplier is an assumption that was not checked against a published rate.
       </P>
       <P>
         Not every count behind the tables can be traced to a record. Nine of the
@@ -780,9 +673,7 @@ export default function Page() {
         output divided by the mean output gives 19,375, about 1.6% more.
       </P>
       <P>
-        Whether carrying conversation history is <em>worth</em> 6.6x per query is
-        a judgement about the work being done, and this paper does not answer it.
-        It establishes the price.
+        Whether carrying conversation history is <em>worth</em> 6.6x per query depends on the work being done, which this note does not assess.
       </P>
 
       <H2>{SECTIONS.reproduction}</H2>
@@ -812,17 +703,12 @@ chmod +x hooks/size-gate.sh bin/token-tax
         mode this paper describes.
       </P>
       <P>
-        MIT licensed. We are specifically interested in counter-examples:
-        repositories where the ceiling is materially higher. Four is a small n.
+        The tooling is MIT licensed. Counter-examples are especially useful, above all repositories where the ceiling is materially higher, because four repositories is a small sample.
       </P>
 
       <H3>{SECTIONS.aiUse}</H3>
       <P>
-        The sessions measured are the author&rsquo;s own Claude Code sessions.
-        The author used Claude Code to help build the measurement tools and to
-        draft and edit parts of the text; the author checked the reported
-        numbers against the session transcripts and takes full responsibility
-        for the content.
+        The sessions measured are the author&rsquo;s own Claude Code sessions. Claude, used through Claude Code, also ran the measurements, analysed the data and drafted the text. The author reviewed and edited the text and checked the reported numbers against the records that survive; nine of the twelve session transcripts are no longer available, as the Limitations section states.
       </P>
 
       <H2>{SECTIONS.references}</H2>
@@ -890,6 +776,42 @@ chmod +x hooks/size-gate.sh bin/token-tax
           <A href="https://github.com/multimodeai/token-tax-kit" />
         </li>
       </ol>
+      <H2>{SECTIONS.errors}</H2>
+      <P>
+        These errors were found and corrected during the work. They are reported here because each one changed a reported figure or the behaviour of the instruments.
+      </P>
+      <H3>{SECTIONS.lineCounting}</H3>
+      <P>
+        An early reporter counted newline <em>bytes</em> in binary files, reporting the five largest intercept candidates as four photographs and a PDF. Corrected via <Code>file --mime-encoding</Code>; the count fell from 98 to 34. A first attempt using a NUL-byte grep returned inverted results on macOS.
+      </P>
+      <H3>{SECTIONS.persistence}</H3>
+      <P>
+        The first &ldquo;counted every re-read&rdquo; implementation assumed a
+        read file remains in context for the remainder of the session, producing
+        $722, 47% of billed cost. This ignores compaction. Bounding at context
+        resets yielded $13.56, a 53x correction, in the direction that weakened
+        our thesis.
+      </P>
+      <H3>{SECTIONS.hookOutput}</H3>
+      <P>
+        The gate initially emitted <Code>{`{"decision":"block",...}`}</Code>, verified by piping JSON to the script by hand. Claude Code rejects that schema; the correct form wraps <Code>permissionDecision</Code> in <Code>hookSpecificOutput</Code>. The rejected hook failed open, so reads proceeded. Testing the script on its own had not shown that Claude Code would reject its output.
+      </P>
+      <H3>{SECTIONS.observeMode}</H3>
+      <P>
+        Observe mode logged and allowed with no session-visible output, making
+        correct operation indistinguishable from a failed hook. It now emits a
+        message on every would-be interception.
+      </P>
+      <H3>{SECTIONS.permissionWidening}</H3>
+      <P>
+        The gate&rsquo;s allow path initially emitted{" "}
+        <Code>permissionDecision: &quot;allow&quot;</Code>, which does not mean
+        &ldquo;do not block&rdquo;; it auto-approves, bypassing the permission
+        prompt the user would otherwise receive. A measurement instrument must
+        not widen permissions as a side effect of observation. It now exits
+        silently.
+      </P>
+
       <CiteThis paper={PAPER} />
     </main>
   );
