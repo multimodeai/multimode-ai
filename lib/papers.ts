@@ -2,10 +2,12 @@
 // These feed three things: the Google Scholar citation tags in each page's
 // <head>, the "Cite this" box at the end of each page, and the PDF link.
 //
-// DOI: each `doi` is empty until the paper's Zenodo DOI exists. Paste the bare
-// DOI (for example "10.5281/zenodo.1234567", no https://doi.org/ prefix) and
-// the page picks it up everywhere: the citation_doi tag, the plain reference,
-// the BibTeX entry and a DOI link in the box. Nothing else needs changing.
+// DOI: each `doi` is the bare DOI reserved for the paper's Zenodo record (no
+// https://doi.org/ prefix). The page picks it up everywhere: the citation_doi
+// tag, the plain reference, the BibTeX entry and a DOI link in the box. The
+// DOIs resolve only once the Zenodo records are published.
+//
+// ORCID: an author's bare ORCID iD, printed as citation_author_orcid.
 
 import type { Metadata } from "next";
 
@@ -13,7 +15,7 @@ export type Paper = {
   slug: string;
   title: string;
   // As shown in the page byline, first name first.
-  authors: { given: string; family: string }[];
+  authors: { given: string; family: string; orcid?: string }[];
   // ISO date, as shown in the page byline.
   date: string;
   institution: string;
@@ -23,36 +25,37 @@ export type Paper = {
 
 const SITE = "https://multimodeai.com";
 const INSTITUTION = "Multimode AI, LLC";
+const HUD = { given: "Hud", family: "Wahab", orcid: "0000-0001-9086-3384" };
 
 export const PAPERS = {
   "plain-gh-is-hard-to-beat": {
     slug: "plain-gh-is-hard-to-beat",
     title:
       "Plain gh Is Hard to Beat: What It Costs an AI Agent to Read GitHub Through gh, gh-axi, GitHub's MCP Server and a Drop-in Replacement",
-    authors: [{ given: "Hud", family: "Wahab" }],
+    authors: [HUD],
     date: "2026-11-26",
     institution: INSTITUTION,
     bibKey: "wahab2026plaingh",
-    doi: "", // DOI: empty until the Zenodo DOI exists.
+    doi: "10.5281/zenodo.24634662",
   },
   "token-tax": {
     slug: "token-tax",
     title:
       "The Token Tax: measuring the ceiling on read-gating in agentic coding sessions",
-    authors: [{ given: "Hud", family: "Wahab" }],
+    authors: [HUD],
     date: "2026-09-15",
     institution: INSTITUTION,
     bibKey: "wahab2026tokentax",
-    doi: "", // DOI: empty until the Zenodo DOI exists.
+    doi: "10.5281/zenodo.24634664",
   },
   "what-ai-models-read": {
     slug: "what-ai-models-read",
     title: "What AI models actually read on your page",
-    authors: [{ given: "Hud", family: "Wahab" }],
-    date: "2026-08-28",
+    authors: [HUD],
+    date: "2026-08-29",
     institution: INSTITUTION,
     bibKey: "wahab2026whatairead",
-    doi: "", // DOI: empty until the Zenodo DOI exists.
+    doi: "10.5281/zenodo.24634666",
   },
 } satisfies Record<string, Paper>;
 
@@ -71,6 +74,8 @@ export function citationMeta(p: Paper): NonNullable<Metadata["other"]> {
   const meta: NonNullable<Metadata["other"]> = {
     citation_title: p.title,
     citation_author: p.authors.map((a) => `${a.given} ${a.family}`),
+    // Highwire-style tag; with several authors, list each author's iD in order.
+    citation_author_orcid: p.authors.flatMap((a) => (a.orcid ? [a.orcid] : [])),
     citation_publication_date: p.date.split("-").join("/"),
     citation_publisher: p.institution,
     citation_technical_report_institution: p.institution,

@@ -1,0 +1,18 @@
+/* Navigation on the paper pages: kept quiet, in the spirit of an arXiv abstract page. */
+
+.paper-site-link { margin: 0 0 18px; font-size: 14px; }
+.paper-site-link a { color: inherit; opacity: 0.7; text-decoration: underline; }
+.paper-site-link a:hover { opacity: 1; }
+
+.paper-contents { margin: 28px 0 8px; font-size: 15px; line-height: 1.5; }
+.paper-contents h2 { font-size: 1rem; font-weight: 600; margin: 0 0 6px; }
+.paper-contents ol { list-style: none; margin: 0; padding: 0; }
+.paper-contents ol ol { padding-left: 1.4em; }
+.paper-contents li { margin: 2px 0; }
+.paper-contents a { color: inherit; text-decoration: underline; text-decoration-color: rgba(0, 0, 0, 0.25); text-underline-offset: 2px; }
+.paper-contents a:hover { text-decoration-color: currentColor; }
+
+/* "#" link beside each heading, table caption and figure caption. */
+.anchor { margin-left: 0.35em; font-weight: 400; color: inherit; text-decoration: none; opacity: 0; }
+h2:hover > .anchor, h3:hover > .anchor, p:hover > .anchor, figcaption:hover > .anchor, .anchor:focus { opacity: 0.45; }
+.anchor:hover { opacity: 0.8; }

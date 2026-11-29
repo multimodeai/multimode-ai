@@ -8,8 +8,6 @@
   --fg: #1a1a1a;
   --muted: #6b6b6b;
   --rule: #e2ddd3;
-  --box: #f5f1eb;
-  --box-rule: #d8d1c4;
   --link: #5f7a6e;
   --code-bg: #efebe3;
   --c-gh: #2f6db5;
@@ -24,7 +22,6 @@
 
 .ghp main { max-width: 48rem; margin: 0 auto; padding: 4rem 1.5rem; font-size: 17px; line-height: 1.65; }
 .ghp header.paper { border-bottom: 1px solid var(--rule); padding-bottom: 20px; margin-bottom: 28px; }
-.ghp .readtime { font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--link); font-weight: 500; margin: 0 0 16px; }
 .ghp h1 { font-size: 1.875rem; line-height: 1.25; margin: 0 0 14px; font-weight: 600; }
 .ghp .byline { margin: 0; font-size: 14px; color: var(--muted); }
 .ghp .date { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
@@ -33,17 +30,16 @@
 .ghp h3 { font-size: 1rem; margin: 30px 0 8px; font-weight: 600; }
 .ghp p { margin: 0 0 14px; }
 .ghp .abstract { margin: 0 0 24px; }
-.ghp .abstract h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; margin: 0 0 8px; color: var(--link); }
-.ghp .findings { background: var(--box); border: 1px solid var(--box-rule); border-left: 3px solid var(--link); border-radius: 4px; padding: 16px 20px 6px; margin: 0 0 28px; }
-.ghp .findings h2 { font-size: 1rem; margin: 0 0 10px; }
-.ghp .findings ol { list-style: decimal; margin: 0 0 10px; padding-left: 22px; }
-.ghp .findings li { margin-bottom: 8px; }
-.ghp code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.86em; background: var(--code-bg); padding: 1px 4px; border-radius: 3px; white-space: nowrap; }
+.ghp .abstract h2 { font-size: 1rem; margin: 0 0 8px; }
+.ghp code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.9em; white-space: nowrap; }
 .ghp ol.refs code { white-space: normal; overflow-wrap: anywhere; }
-.ghp pre { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 13.5px; line-height: 1.45; background: var(--code-bg); padding: 12px 14px; border-radius: 4px; overflow-x: auto; margin: 0 0 16px; white-space: pre; }
-.ghp pre code { background: none; padding: 0; font-size: inherit; white-space: pre; }
+.ghp pre { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 13.5px; line-height: 1.45; background: var(--code-bg); padding: 12px 14px; border-radius: 4px; overflow-x: auto; margin: 0 0 16px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ghp pre code { background: none; padding: 0; font-size: inherit; white-space: inherit; }
 .ghp a { color: var(--link); text-decoration: underline; }
 .ghp a:hover { text-decoration: none; }
+.ghp a.anchor { color: var(--muted); text-decoration: none; }
+.ghp .paper-site-link a, .ghp .paper-contents a { color: var(--fg); }
+.ghp .paper-contents h2 { font-size: 1rem; margin: 0 0 6px; }
 .ghp strong, .ghp b { font-weight: 700; }
 .ghp .table-wrap { overflow-x: auto; margin: 6px 0; -webkit-overflow-scrolling: touch; }
 .ghp table { border-collapse: collapse; width: 100%; font-size: 14px; line-height: 1.4; font-variant-numeric: tabular-nums; }

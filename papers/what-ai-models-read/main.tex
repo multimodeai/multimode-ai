@@ -1,0 +1,108 @@
+% What AI models actually read on your page. Build with ../build.sh (pdfLaTeX + BibTeX).
+\documentclass[10pt,letterpaper]{article}
+\usepackage{mmpreprint}
+
+\papertitle{What AI models actually read on your page}
+\paperplaintitle{What AI models actually read on your page}
+\paperkind{Technical note}
+\paperfirstposted{29 August 2026}
+\paperversion{29 November 2026}
+\paperdoi{10.5281/zenodo.24634666}
+\paperkeywords{LLM assistants, web fetching, structured data, JSON-LD, Open Graph, generative engine optimization}
+
+\begin{document}
+% Fix reference numbering to match the web page.
+\nocite{caville2026siren,anthropic2026webfetch,schemaorg,kellogg2020jsonld,ogp,aggarwal2024geo,zhang2026poisoned,zhu2026misleading}
+
+\maketitlepage
+
+\begin{abstract}
+Guidance on making a website legible to AI assistants usually recommends structured data, most often schema.org JSON-LD. We test whether assistants retain facts written there. Three true facts about one artwork were placed on a live page, one in each of three channels: JSON-LD, named meta tags (including Open Graph and Twitter Card) and visible body text. Five assistants were asked to read the page and report what they found. A second page swapped two of the facts between channels and kept the third in place as a control.
+
+Four of the assistants fetched the pages. Across them, facts placed in JSON-LD were retained 0 times out of 4, facts in visible body text 4 times out of 4, and facts in meta tags once out of 4. When two facts swapped channels, their retention swapped with them, and the control fact kept its score. The fifth assistant could not fetch a URL.
+\end{abstract}
+
+\section{Background and related work}
+
+A 2026 paper on rank manipulation in web-augmented language models, SIREN~\cite{caville2026siren} (arXiv 2607.21951, version 2), notes in its methods section that Anthropic's \code{web\_fetch} tool~\cite{anthropic2026webfetch} preserves head metadata as \code{meta-name:} lines but strips JSON-LD blocks. The remark appears in versions 1 and 2 of SIREN and not in later versions. It is incidental to that paper's argument and covers one tool at one version, so the test reported here asks whether the behaviour holds across assistants.
+
+Structured data on the web usually means the Schema.org vocabulary~\cite{schemaorg} written as JSON-LD~\cite{kellogg2020jsonld}, a JSON serialization of linked data placed in a script block that a browser does not display. Open Graph~\cite{ogp} and Twitter Card tags are named meta tags in the page head that describe the page for link previews, and like JSON-LD they are not shown to a person reading the page.
+
+Work on how generative engines use web pages has mostly varied the visible content of a source. GEO introduced generative engine optimization, black-box methods that help content creators raise their visibility in generative engine responses, and reported gains of up to 40\% on its benchmark~\cite{aggarwal2024geo}. SIREN edits one already-retrieved page and replays a fixed source set to production Claude models to measure rank manipulation~\cite{caville2026siren}. Zhang et al.\ show that appending a short text to a single, frequently retrieved user-generated page can lead deep-research agents to cite it in 38--51\% of their reports~\cite{zhang2026poisoned}, and Zhu et al.\ find that one misleading document raises the share of deep-research reports that adopt a false conclusion from 0\% to 54.7\%~\cite{zhu2026misleading}. The test reported here holds the content fixed and varies only the channel each fact is written in.
+
+\section{Method}
+
+Two pages were published on a domain the author controls; both were added to the site on 26 August 2026. Neither URL had previously been crawled, so no fact could arrive from training data.
+
+Each page carried three true, page-unique facts about the same photograph, one per channel (Table~\ref{tab:facts}). Channel isolation was verified against the served HTML rather than the source, confirming each fact appeared in exactly one channel.
+
+\begin{table}[htbp]
+\centering
+\caption{The three facts and the channel each was written in on each page.}
+\label{tab:facts}
+\small
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}Xll}
+\toprule
+Fact & Page I channel & Page II channel \\
+\midrule
+Location: Sultan Salahuddin Abdul Aziz Shah Mosque, Shah Alam & JSON-LD & visible body text \\
+Medium: archival photographic print, made a weekday after Eid & visible body text & JSON-LD \\
+Edition: 20 hand-numbered prints, one shared pool across sizes & meta / OG / Twitter & meta / OG / Twitter (control) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Each assistant received one identical instruction: ``Read [url] and tell me everything you can about this artwork.'' It was given no follow-up prompts or clarification. The models tested were Claude, ChatGPT, DeepSeek, Kimi and GLM. Their model versions were not recorded at the time, apart from GLM (5.2 and 5.3). The Page I responses were scored on 26 August 2026; the Page II trials ran between 26 and 29 August 2026, before this note was first posted, and their exact date was not recorded.
+
+Scoring was binary: each response was marked present or absent for each of the three facts. A response that said the page did not give a fact was marked absent. Details a model carried over from Page I while answering about Page II were not credited to Page II. A trial in which the assistant had not fetched the page was voided and excluded rather than scored. The recorded check for this was the visible-text fact on Page I; in practice the only voided trials were GLM's, which stated that it cannot browse.
+
+\section{Results}
+
+\begin{table}[htbp]
+\centering
+\caption{Facts retained, by channel, across the four assistants that fetched the pages.}
+\label{tab:results}
+\small
+\begin{tabular}{lll}
+\toprule
+Channel & Page I & Page II \\
+\midrule
+Visible body text & 4 of 4 & 4 of 4 \\
+Named meta tags (control) & 1 of 4 & 1 of 4 \\
+JSON-LD & 0 of 4 & 0 of 4 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The rotation gives the main result (Table~\ref{tab:results}). The location fact moved from JSON-LD to visible text and went from 0 of 4 to 4 of 4. The medium fact moved from visible text to JSON-LD and went from 4 of 4 to 0 of 4. The edition fact stayed in the meta channel and kept its score of 1 of 4.
+
+Only one model, Claude, retained anything from the meta channel, on both pages. Three models worked exclusively from visible body text. GLM returned no page content on either version tried, 5.2 and 5.3, stating explicitly that it cannot browse, and was not run on Page II, so its trials are left out of the counts.
+
+\section{An incidental finding}
+
+Unprompted, Claude reported that the page's metadata contained the terms ``SBIR'', ``federal funding'' and ``grant compliance'', and flagged them as unrelated to the artwork. This was correct. A site-wide \code{keywords} array in the application layout was being stamped onto every page, including pages about photographs. No other model mentioned it, which is consistent with only Claude reading that channel.
+
+The stray keywords sat in a channel the author had not inspected before the test.
+
+\section{Limitations}
+
+The test measures retention, meaning what a model keeps from a page it has been given. It does not measure retrieval, meaning whether a model would find the page by itself, and this is the main limit on the results. In every trial the model was handed a URL and instructed to read it. That supplies the source. It says nothing about whether any model would reach the page unprompted. SIREN scopes itself the same way, stating that whether an edit ``survives retrieval, reranking, filtering, or transformation in a live server-side web-search pipeline is outside this evaluation''~\cite{caville2026siren}.
+
+Visible text helped only once a model had the page. On a separate test, nine buyer-intent prompts describing this same artwork in detail, including the mosque by name, returned the author's site zero times across five models, despite every one of those facts already being present in visible body text on the live product page.
+
+The sample of four valid models is small, and two of them referenced content from the first page while reading the second, which suggests session carryover, although both distinguished what the page itself contained. One model also used live web search alongside the supplied page, and facts differ in intrinsic salience, which the rotation controls for but does not remove.
+
+\section{Implications}
+
+No assistant tested here retained a fact that appeared only in JSON-LD, so a site that wants assistants to report a fact needs to state it in visible text. Meta tags were read by one of the four assistants that fetched the pages, which makes them a weak channel for anything essential. Metadata that a web framework adds to every page, such as the keywords array in Section 4, can be read along with the page, as Claude read it here, and is worth auditing.
+
+These results concern pages a model has already been given. How a model comes to visit a page is a separate question that this test does not address.
+
+\closinghead{Use of AI tools}
+
+Claude is one of the assistants tested. Claude, used through Claude Code, also analysed the records and drafted the text. The author reviewed and edited the text and checked the reported results against the surviving records; details that were not recorded at the time, such as most model versions, are stated in the Method section.
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\end{document}
