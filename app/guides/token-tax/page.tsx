@@ -128,8 +128,10 @@ chmod +x hooks/size-gate.sh bin/token-tax`}</Pre>
           </li>
         </ul>
         <p className="mt-5">
-          Divide <C>cache read</C> by the sum of all four token lines. On four
-          measured repos this was above 99.99% every time.
+          Divide <C>cache read</C> by <C>input</C> plus <C>cache read</C>,
+          leaving cache writes out. On the four repos measured this was above
+          99.99% every time. With cache writes counted as well, it was 95.0% on
+          mm-cli and 98.5% on bayanlab.
         </p>
       </Step>
 
