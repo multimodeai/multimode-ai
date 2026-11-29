@@ -12,16 +12,26 @@ import { PAPERS, citationMeta } from "@/lib/papers";
 
 const PAPER = PAPERS["token-tax"];
 
+// Link-preview text, shared by the Open Graph and X/Twitter cards.
+const SHARE_TITLE = "The Token Tax: measuring the ceiling on read-gating";
+const SHARE_DESCRIPTION =
+  "Cache reads are over 99.99% of uncached input plus cache reads in all four repositories measured, and 95.0% and 98.5% where cache writes could be counted. The best case for a read gate is under a third of one percent of input tokens, and one gate-induced round trip costs 6.2x the read it prevented.";
+
 export const metadata: Metadata = {
   title: "The Token Tax: measuring the ceiling on read-gating | Multimode AI",
   description:
     "A Claude Code plugin reported about 90% savings on bulk file reads; a JetBrains benchmark of a comparable tool measured median cost rising 7.6% at low reasoning effort. Across four repositories, the most a read gate could have saved is 0.022% to 0.319% of input tokens.",
   openGraph: {
-    title: "The Token Tax: measuring the ceiling on read-gating",
-    description:
-      "Cache reads are over 99.99% of uncached input plus cache reads in all four repositories measured, and 95.0% and 98.5% where cache writes could be counted. The best case for a read gate is under a third of one percent of input tokens, and one gate-induced round trip costs 6.2x the read it prevented.",
+    title: SHARE_TITLE,
+    description: SHARE_DESCRIPTION,
     url: "https://multimodeai.com/papers/token-tax",
     type: "article",
+  },
+  // Set here so the site-wide card title (which carries an em dash) is not inherited.
+  twitter: {
+    card: "summary",
+    title: SHARE_TITLE,
+    description: SHARE_DESCRIPTION,
   },
   // Set here so the site-wide keywords (written for another product) are not inherited.
   keywords: [

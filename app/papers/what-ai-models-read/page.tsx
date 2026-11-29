@@ -12,16 +12,26 @@ import { PAPERS, citationMeta } from "@/lib/papers";
 
 const PAPER = PAPERS["what-ai-models-read"];
 
+// Link-preview text, shared by the Open Graph and X/Twitter cards.
+const SHARE_TITLE = "What AI models actually read on your page";
+const SHARE_DESCRIPTION =
+  "Of four assistants that fetched the pages, none retained a fact placed in JSON-LD and all four retained facts placed in visible body text. When two facts swapped channels, their results swapped too.";
+
 export const metadata: Metadata = {
   title: "What AI models actually read on your page | Multimode AI",
   description:
     "A controlled test of which parts of a web page five AI assistants retain: JSON-LD structured data, meta tags or visible body text. Two pages carried three facts, with two facts swapped between channels and one kept as a control.",
   openGraph: {
-    title: "What AI models actually read on your page",
-    description:
-      "Of four assistants that fetched the pages, none retained a fact placed in JSON-LD and all four retained facts placed in visible body text. When two facts swapped channels, their results swapped too.",
+    title: SHARE_TITLE,
+    description: SHARE_DESCRIPTION,
     url: "https://multimodeai.com/papers/what-ai-models-read",
     type: "article",
+  },
+  // Set here so the site-wide card title (which carries an em dash) is not inherited.
+  twitter: {
+    card: "summary",
+    title: SHARE_TITLE,
+    description: SHARE_DESCRIPTION,
   },
   // Set here so the site-wide keywords (written for another product) are not inherited.
   keywords: [
