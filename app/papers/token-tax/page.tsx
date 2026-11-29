@@ -619,9 +619,7 @@ export default function Page() {
       <P>
         This effect does not compound indefinitely. Cost per query in the final
         fifth of a session is only 1.1x the first fifth; compaction bounds
-        context growth. The increase is front-loaded and then plateaus. We flag
-        this explicitly because the intuitive model (longer session &rarr;
-        monotonically rising per-query cost) is wrong, and we initially held it.
+        context growth. The increase is front-loaded and then plateaus. We flag this because we had first assumed that per-query cost keeps rising as a session grows, and the data show that it does not.
       </P>
 
       <H2>{SECTIONS.discussion}</H2>
@@ -646,14 +644,14 @@ export default function Page() {
 
       <H2>{SECTIONS.limitations}</H2>
       <P>
-        This is not a refutation of the published savings figure. Delegating a
+        These results leave the published savings figure standing. Delegating a
         large read to a cheaper model plausibly does avoid most of those tokens;
         that claim may be accurate for the workload on which it was measured.
         What we measured is a different question: how often that arises on
         these machines, and how much of the bill it could touch.
       </P>
       <P>
-        Nor is it a general claim about gating. The data come from four repositories on a single machine, all run with Claude Code and priced at one set of rates, in sessions read on 13 and 14 September 2026. Two of the four repositories are independently checkable and two are not. File token counts are estimates at 4 characters per token, and the cache-write multiplier is an assumption that was not checked against a published rate.
+        They also do not support a general claim about gating. The data come from four repositories on a single machine, all run with Claude Code and priced at one set of rates, in sessions read on 13 and 14 September 2026. Two of the four repositories are independently checkable and two are not. File token counts are estimates at 4 characters per token, and the cache-write multiplier is an assumption that was not checked against a published rate.
       </P>
       <P>
         Not every count behind the tables can be traced to a record. Nine of the
@@ -817,9 +815,7 @@ chmod +x hooks/size-gate.sh bin/token-tax
         The gate&rsquo;s allow path initially emitted{" "}
         <Code>permissionDecision: &quot;allow&quot;</Code>, which does not mean
         &ldquo;do not block&rdquo;; it auto-approves, bypassing the permission
-        prompt the user would otherwise receive. A measurement instrument must
-        not widen permissions as a side effect of observation. It now exits
-        silently.
+        prompt the user would otherwise receive. The allow path now exits without output, since a measurement instrument must not widen permissions as a side effect of observation.
       </P>
 
       <CiteThis paper={PAPER} />

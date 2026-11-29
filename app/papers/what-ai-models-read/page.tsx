@@ -139,15 +139,13 @@ export default function Page() {
 
       <H2>{SECTIONS.background}</H2>
       <P>
-        A 2026 paper on rank manipulation in web-augmented language models, SIREN <Ref n="1" /> (arXiv 2607.21951, version 2), notes in its methods section that Anthropic&rsquo;s <code>web_fetch</code> tool <Ref n="2" /> preserves head metadata as <code>meta-name:</code> lines but strips JSON-LD blocks. The remark appears in versions 1 and 2 of SIREN and not in later versions; it is incidental to that paper&rsquo;s argument and is scoped to one tool at one version. This test asks whether the behaviour generalises.
+        A 2026 paper on rank manipulation in web-augmented language models, SIREN <Ref n="1" /> (arXiv 2607.21951, version 2), notes in its methods section that Anthropic&rsquo;s <code>web_fetch</code> tool <Ref n="2" /> preserves head metadata as <code>meta-name:</code> lines but strips JSON-LD blocks. The remark appears in versions 1 and 2 of SIREN and not in later versions. It is incidental to that paper&rsquo;s argument and covers one tool at one version, so the test reported here asks whether the behaviour holds across assistants.
       </P>
       <P>
         Structured data on the web usually means the Schema.org vocabulary{" "}
         <Ref n="3" /> written as JSON-LD <Ref n="4" />, a JSON serialization of
         linked data placed in a script block that a browser does not display.
-        Open Graph <Ref n="5" /> and Twitter Card tags are named meta tags in the
-        page head that describe the page for link previews. A person reading the
-        page sees neither.
+        Open Graph <Ref n="5" /> and Twitter Card tags are named meta tags in the page head that describe the page for link previews, and like JSON-LD they are not shown to a person reading the page.
       </P>
       <P>
         Work on how generative engines use web pages has mostly varied the
@@ -259,8 +257,7 @@ export default function Page() {
         Only one model, Claude, retained anything from the meta channel, on both
         pages. Three models worked exclusively from visible body text. GLM
         returned no page content on either version tried, 5.2 and 5.3, stating
-        explicitly that it cannot browse, and was not run on Page II; its trials
-        are excluded rather than scored as failures to retain.
+        explicitly that it cannot browse, and was not run on Page II, so its trials are left out of the counts.
       </P>
 
       <H2>{SECTIONS.incidental}</H2>
@@ -285,12 +282,7 @@ export default function Page() {
         Visible text helped only once a model had the page. On a separate test, nine buyer-intent prompts describing this same artwork in detail, including the mosque by name, returned the author&rsquo;s site zero times across five models, despite every one of those facts already being present in visible body text on the live product page.
       </P>
       <P>
-        Further limitations: four valid models is a small sample; two models
-        referenced content from the first page while reading the second, which
-        suggests session carryover, though both explicitly distinguished what the
-        page itself contained; one model supplemented with live web search rather
-        than reading only the supplied page; and facts differ in intrinsic
-        salience, which the rotation controls for but does not eliminate.
+        The sample of four valid models is small, and two of them referenced content from the first page while reading the second, which suggests session carryover, although both distinguished what the page itself contained. One model also used live web search alongside the supplied page, and facts differ in intrinsic salience, which the rotation controls for but does not remove.
       </P>
 
       <H2>{SECTIONS.implications}</H2>

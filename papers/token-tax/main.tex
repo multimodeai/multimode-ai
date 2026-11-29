@@ -215,7 +215,7 @@ Ratio & 6.6x \\
 \end{tabular}
 \end{table}
 
-This effect does not compound indefinitely. Cost per query in the final fifth of a session is only 1.1x the first fifth; compaction bounds context growth. The increase is front-loaded and then plateaus. We flag this explicitly because the intuitive model (longer session $\rightarrow$ monotonically rising per-query cost) is wrong, and we initially held it.
+This effect does not compound indefinitely. Cost per query in the final fifth of a session is only 1.1x the first fifth; compaction bounds context growth. The increase is front-loaded and then plateaus. We flag this because we had first assumed that per-query cost keeps rising as a session grows, and the data show that it does not.
 
 \section{Discussion}
 
@@ -230,9 +230,9 @@ Input tokens in agentic sessions are dominated by re-transmission of accumulated
 \section{Limitations}
 \label{sec:limitations}
 
-This is not a refutation of the published savings figure. Delegating a large read to a cheaper model plausibly does avoid most of those tokens; that claim may be accurate for the workload on which it was measured. What we measured is a different question: how often that arises on these machines, and how much of the bill it could touch.
+These results leave the published savings figure standing. Delegating a large read to a cheaper model plausibly does avoid most of those tokens; that claim may be accurate for the workload on which it was measured. What we measured is a different question: how often that arises on these machines, and how much of the bill it could touch.
 
-Nor is it a general claim about gating. The data come from four repositories on a single machine, all run with Claude Code and priced at one set of rates, in sessions read on 13 and 14 September 2026. Two of the four repositories are independently checkable and two are not. File token counts are estimates at 4 characters per token, and the cache-write multiplier is an assumption that was not checked against a published rate.
+They also do not support a general claim about gating. The data come from four repositories on a single machine, all run with Claude Code and priced at one set of rates, in sessions read on 13 and 14 September 2026. Two of the four repositories are independently checkable and two are not. File token counts are estimates at 4 characters per token, and the cache-write multiplier is an assumption that was not checked against a published rate.
 
 Not every count behind the tables can be traced to a record. Nine of the twelve session transcripts are no longer on the measurement machine: seven of mm-cli's eight, one of prowasl's two and kaya-editor's only session. The prowasl session that remains made no \code{Read} calls before 14 September 2026, so every read behind prowasl's figures was in the missing one. The read and token totals for prowasl and kaya-editor, and the dates, Claude Code versions and models of the nine missing sessions, are therefore not reported, and the cache-read share with cache writes counted is given for mm-cli and bayanlab only.
 
@@ -297,6 +297,6 @@ Observe mode logged and allowed with no session-visible output, making correct o
 
 \subsection{Permission widening}
 
-The gate's allow path initially emitted \code{permissionDecision: "allow"}, which does not mean ``do not block''; it auto-approves, bypassing the permission prompt the user would otherwise receive. A measurement instrument must not widen permissions as a side effect of observation. It now exits silently.
+The gate's allow path initially emitted \code{permissionDecision: "allow"}, which does not mean ``do not block''; it auto-approves, bypassing the permission prompt the user would otherwise receive. The allow path now exits without output, since a measurement instrument must not widen permissions as a side effect of observation.
 
 \end{document}

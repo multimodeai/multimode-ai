@@ -24,9 +24,9 @@ Four of the assistants fetched the pages. Across them, facts placed in JSON-LD w
 
 \section{Background and related work}
 
-A 2026 paper on rank manipulation in web-augmented language models, SIREN~\cite{caville2026siren} (arXiv 2607.21951, version 2), notes in its methods section that Anthropic's \code{web\_fetch} tool~\cite{anthropic2026webfetch} preserves head metadata as \code{meta-name:} lines but strips JSON-LD blocks. The remark appears in versions 1 and 2 of SIREN and not in later versions; it is incidental to that paper's argument and is scoped to one tool at one version. This test asks whether the behaviour generalises.
+A 2026 paper on rank manipulation in web-augmented language models, SIREN~\cite{caville2026siren} (arXiv 2607.21951, version 2), notes in its methods section that Anthropic's \code{web\_fetch} tool~\cite{anthropic2026webfetch} preserves head metadata as \code{meta-name:} lines but strips JSON-LD blocks. The remark appears in versions 1 and 2 of SIREN and not in later versions. It is incidental to that paper's argument and covers one tool at one version, so the test reported here asks whether the behaviour holds across assistants.
 
-Structured data on the web usually means the Schema.org vocabulary~\cite{schemaorg} written as JSON-LD~\cite{kellogg2020jsonld}, a JSON serialization of linked data placed in a script block that a browser does not display. Open Graph~\cite{ogp} and Twitter Card tags are named meta tags in the page head that describe the page for link previews. A person reading the page sees neither.
+Structured data on the web usually means the Schema.org vocabulary~\cite{schemaorg} written as JSON-LD~\cite{kellogg2020jsonld}, a JSON serialization of linked data placed in a script block that a browser does not display. Open Graph~\cite{ogp} and Twitter Card tags are named meta tags in the page head that describe the page for link previews, and like JSON-LD they are not shown to a person reading the page.
 
 Work on how generative engines use web pages has mostly varied the visible content of a source. GEO introduced generative engine optimization, black-box methods that help content creators raise their visibility in generative engine responses, and reported gains of up to 40\% on its benchmark~\cite{aggarwal2024geo}. SIREN edits one already-retrieved page and replays a fixed source set to production Claude models to measure rank manipulation~\cite{caville2026siren}. Zhang et al.\ show that appending a short text to a single, frequently retrieved user-generated page can lead deep-research agents to cite it in 38--51\% of their reports~\cite{zhang2026poisoned}, and Zhu et al.\ find that one misleading document raises the share of deep-research reports that adopt a false conclusion from 0\% to 54.7\%~\cite{zhu2026misleading}. The test reported here holds the content fixed and varies only the channel each fact is written in.
 
@@ -76,7 +76,7 @@ JSON-LD & 0 of 4 & 0 of 4 \\
 
 The rotation gives the main result (Table~\ref{tab:results}). The location fact moved from JSON-LD to visible text and went from 0 of 4 to 4 of 4. The medium fact moved from visible text to JSON-LD and went from 4 of 4 to 0 of 4. The edition fact stayed in the meta channel and kept its score of 1 of 4.
 
-Only one model, Claude, retained anything from the meta channel, on both pages. Three models worked exclusively from visible body text. GLM returned no page content on either version tried, 5.2 and 5.3, stating explicitly that it cannot browse, and was not run on Page II; its trials are excluded rather than scored as failures to retain.
+Only one model, Claude, retained anything from the meta channel, on both pages. Three models worked exclusively from visible body text. GLM returned no page content on either version tried, 5.2 and 5.3, stating explicitly that it cannot browse, and was not run on Page II, so its trials are left out of the counts.
 
 \section{An incidental finding}
 
@@ -90,7 +90,7 @@ The test measures retention, meaning what a model keeps from a page it has been 
 
 Visible text helped only once a model had the page. On a separate test, nine buyer-intent prompts describing this same artwork in detail, including the mosque by name, returned the author's site zero times across five models, despite every one of those facts already being present in visible body text on the live product page.
 
-Further limitations: four valid models is a small sample; two models referenced content from the first page while reading the second, which suggests session carryover, though both explicitly distinguished what the page itself contained; one model supplemented with live web search rather than reading only the supplied page; and facts differ in intrinsic salience, which the rotation controls for but does not eliminate.
+The sample of four valid models is small, and two of them referenced content from the first page while reading the second, which suggests session carryover, although both distinguished what the page itself contained. One model also used live web search alongside the supplied page, and facts differ in intrinsic salience, which the rotation controls for but does not remove.
 
 \section{Implications}
 
