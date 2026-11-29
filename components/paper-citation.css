@@ -14,7 +14,8 @@
 /* Print rules: they shape a browser printout of each paper page (the PDF copy
    is built separately from LaTeX; see papers/). Plain white pages, no
    table, figure, code block or box split across a page break, and long code
-   lines wrapped. The PDF link and the "Cite this" box are not printed. */
+   lines wrapped. The site link, the contents list, the PDF link and the
+   "Cite this" box are not printed. */
 @media print {
   @page { size: letter; margin: 18mm 16mm; }
   html, body, .ghp { background: #fff !important; }
