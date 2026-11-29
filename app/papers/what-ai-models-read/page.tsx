@@ -285,7 +285,7 @@ export default function Page() {
 
       <H2>{SECTIONS.implications}</H2>
       <P>
-        No assistant tested here retained a fact that appeared only in JSON-LD, so a site that wants assistants to report a fact needs to state it in visible text. Meta tags were read by one of the four assistants that fetched the pages, which makes them a weak channel for anything essential. Metadata that a web framework adds to every page, such as the keywords array in Section 4, is read along with the page and is worth auditing.
+        No assistant tested here retained a fact that appeared only in JSON-LD, so a site that wants assistants to report a fact needs to state it in visible text. Meta tags were read by one of the four assistants that fetched the pages, which makes them a weak channel for anything essential. Metadata that a web framework adds to every page, such as the keywords array in Section 4, can be read along with the page, as Claude read it here, and is worth auditing.
       </P>
       <P>
         These results concern pages a model has already been given. How a model comes to visit a page is a separate question that this test does not address.

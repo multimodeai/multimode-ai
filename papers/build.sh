@@ -25,7 +25,7 @@ fi
 
 # Fixed timestamps (here) and PDF ID (mmpreprint.sty) so rebuilding unchanged
 # sources gives the same PDF in any checkout.
-export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-1795824000}" # 28 Nov 2026 00:00 UTC
+export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-1795910400}" # 29 Nov 2026 00:00 UTC
 export FORCE_SOURCE_DATE=1
 # The shared style (mmpreprint.sty) and bibliography (references.bib) live here.
 export TEXINPUTS="$here:${TEXINPUTS:-}"
