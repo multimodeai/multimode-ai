@@ -6,7 +6,8 @@ import {
 } from "@/lib/papers";
 import "./paper-citation.css";
 
-// Both parts are hidden when printing, so the PDF copy holds the paper alone.
+// Both parts are hidden when printing, so a printout of the page holds the
+// paper alone. (The PDF copy is built separately from LaTeX; see papers/.)
 
 // One line under the byline: the PDF copy and a jump to the "Cite this" box.
 export function PaperLinks({ paper }: { paper: Paper }) {

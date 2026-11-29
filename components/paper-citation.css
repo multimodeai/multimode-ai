@@ -11,7 +11,8 @@
 .ghp .cite-box pre code { white-space: pre-wrap; }
 .ghp .paper-links { margin: 0 0 20px; font-size: 14px; }
 
-/* Print rules: they shape the PDF copy of each paper. Plain white pages, no
+/* Print rules: they shape a browser printout of each paper page (the PDF copy
+   is built separately from LaTeX; see papers/). Plain white pages, no
    table, figure, code block or box split across a page break, and long code
    lines wrapped. The PDF link and the "Cite this" box are not printed. */
 @media print {
