@@ -58,17 +58,17 @@ export function anchorHtml(html: string): { html: string; contents: ContentsItem
     return `<h${lvl} id="${id}">${inner} ${anchorLink(id, "section")}</h${lvl}>`;
   });
   out = out.replace(
-    /<p class="tcap"><b>(Table \d+)\.<\/b>/g,
-    (_m, label: string) => {
+    /<p class="tcap"><b>(Table \d+)\.<\/b>([\s\S]*?)<\/p>/g,
+    (_m, label: string, caption: string) => {
       const id = anchorId(label);
-      return `<p class="tcap" id="${id}"><b>${label}.</b> ${anchorLink(id, "table")}`;
+      return `<p class="tcap" id="${id}"><b>${label}.</b>${caption} ${anchorLink(id, "table")}</p>`;
     },
   );
   out = out.replace(
-    /<figure>([\s\S]*?<figcaption><b>(Figure \d+)\.<\/b>)/g,
+    /<figure>([\s\S]*?<figcaption><b>(Figure \d+)\.<\/b>[\s\S]*?)<\/figcaption>/g,
     (_m, body: string, label: string) => {
       const id = anchorId(label);
-      return `<figure id="${id}">${body} ${anchorLink(id, "figure")}`;
+      return `<figure id="${id}">${body} ${anchorLink(id, "figure")}</figcaption>`;
     },
   );
   return { html: out, contents: buildContents(headings) };

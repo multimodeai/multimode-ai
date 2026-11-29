@@ -88,35 +88,67 @@ const Doi = ({ doi }: { doi: string }) => (
   </>
 );
 
-// The contents list: every section heading on this page, in order.
+// Every section heading on this page. The headings below and the contents
+// list both take their labels from here.
+const SECTIONS = {
+  motivation: "1. Motivation",
+  relatedWork: "2. Related work",
+  method: "3. Method",
+  instruments: "3.1 Instruments",
+  corpus: "3.2 Corpus",
+  ceilingMetric: "3.3 The ceiling metric",
+  pricing: "3.4 Pricing",
+  results: "4. Results",
+  gatingShare: "4.1 Read gating is a small share of reads",
+  cacheReads: "4.2 Cache reads dominate input tokens",
+  tokensAndDollars: "4.3 Tokens and dollars are differently distributed",
+  ceiling: "4.4 The ceiling",
+  enforcement: "4.5 The cost of enforcement",
+  costDriver: "4.6 The dominant cost driver",
+  errors: "5. Errors made and corrected",
+  lineCounting: "5.1 Binary line-counting",
+  persistence: "5.2 Unbounded persistence",
+  hookOutput: "5.3 Unvalidated hook output",
+  observeMode: "5.4 Silent observe mode",
+  permissionWidening: "5.5 Permission widening",
+  discussion: "6. Discussion",
+  twoNumbers: "6.1 The two numbers measure different things",
+  smallTarget: "6.2 Why the target is small",
+  limitations: "7. Limitations",
+  reproduction: "8. Reproduction",
+  aiUse: "Use of AI tools",
+  references: "References",
+} as const;
+
+// The contents list, in page order.
 const CONTENTS = contentsFrom([
-  "1. Motivation",
-  "2. Related work",
-  "3. Method",
-  ["3.1 Instruments"],
-  ["3.2 Corpus"],
-  ["3.3 The ceiling metric"],
-  ["3.4 Pricing"],
-  "4. Results",
-  ["4.1 Read gating is a small share of reads"],
-  ["4.2 Cache reads dominate input tokens"],
-  ["4.3 Tokens and dollars are differently distributed"],
-  ["4.4 The ceiling"],
-  ["4.5 The cost of enforcement"],
-  ["4.6 The dominant cost driver"],
-  "5. Errors made and corrected",
-  ["5.1 Binary line-counting"],
-  ["5.2 Unbounded persistence"],
-  ["5.3 Unvalidated hook output"],
-  ["5.4 Silent observe mode"],
-  ["5.5 Permission widening"],
-  "6. Discussion",
-  ["6.1 The two numbers measure different things"],
-  ["6.2 Why the target is small"],
-  "7. Limitations",
-  "8. Reproduction",
-  ["Use of AI tools"],
-  "References",
+  SECTIONS.motivation,
+  SECTIONS.relatedWork,
+  SECTIONS.method,
+  [SECTIONS.instruments],
+  [SECTIONS.corpus],
+  [SECTIONS.ceilingMetric],
+  [SECTIONS.pricing],
+  SECTIONS.results,
+  [SECTIONS.gatingShare],
+  [SECTIONS.cacheReads],
+  [SECTIONS.tokensAndDollars],
+  [SECTIONS.ceiling],
+  [SECTIONS.enforcement],
+  [SECTIONS.costDriver],
+  SECTIONS.errors,
+  [SECTIONS.lineCounting],
+  [SECTIONS.persistence],
+  [SECTIONS.hookOutput],
+  [SECTIONS.observeMode],
+  [SECTIONS.permissionWidening],
+  SECTIONS.discussion,
+  [SECTIONS.twoNumbers],
+  [SECTIONS.smallTarget],
+  SECTIONS.limitations,
+  SECTIONS.reproduction,
+  [SECTIONS.aiUse],
+  SECTIONS.references,
 ]);
 
 export default function Page() {
@@ -177,7 +209,7 @@ export default function Page() {
 
       <PaperContents items={CONTENTS} />
 
-      <H2>1. Motivation</H2>
+      <H2>{SECTIONS.motivation}</H2>
       <P>
         Token-reduction tooling for agentic coding assistants is typically
         evaluated by the tool&rsquo;s own counter: the tool estimates the tokens
@@ -197,7 +229,7 @@ export default function Page() {
         that actually happened?
       </P>
 
-      <H2>2. Related work</H2>
+      <H2>{SECTIONS.relatedWork}</H2>
       <P>
         The savings figure that prompted this note comes from a description of
         a Claude Code plugin that blocks whole-file reads above a line threshold
@@ -230,9 +262,9 @@ export default function Page() {
         tool output <Ref n="7" />.
       </P>
 
-      <H2>3. Method</H2>
+      <H2>{SECTIONS.method}</H2>
 
-      <H3>3.1 Instruments</H3>
+      <H3>{SECTIONS.instruments}</H3>
       <P>
         The size gate (<Code>hooks/size-gate.sh</Code>) is a Claude Code{" "}
         <Code>PreToolUse</Code> hook <Ref n="8" /> on the <Code>Read</Code>{" "}
@@ -252,7 +284,7 @@ export default function Page() {
         as well.
       </P>
 
-      <H3>3.2 Corpus</H3>
+      <H3>{SECTIONS.corpus}</H3>
       <P>
         Four repositories in active use, chosen for stack diversity, not for
         result. Two are public and independently reproducible; two are shown but
@@ -391,7 +423,7 @@ export default function Page() {
         </tbody>
       </Table>
 
-      <H3>3.3 The ceiling metric</H3>
+      <H3>{SECTIONS.ceilingMetric}</H3>
       <P>
         For each read the gate would have intercepted we compute two bounds.{" "}
         <em>Counted once</em> is the file&rsquo;s token cost charged one time,
@@ -414,7 +446,7 @@ export default function Page() {
         estimate.
       </P>
 
-      <H3>3.4 Pricing</H3>
+      <H3>{SECTIONS.pricing}</H3>
       <P>
         Published list prices for Claude Opus 5 ($5/M input, $25/M output),
         verified 12 September 2026 <Ref n="9" />. Cache reads bill at 10% of
@@ -424,16 +456,16 @@ export default function Page() {
         verified published rates report token counts and no dollar figures.
       </P>
 
-      <H2>4. Results</H2>
+      <H2>{SECTIONS.results}</H2>
 
-      <H3>4.1 Read gating is a small share of reads</H3>
+      <H3>{SECTIONS.gatingShare}</H3>
       <P>
         On mm-cli the gate would intercept 34 of 1,233 reads (2.8%). Of the
         remainder, 513 were already targeted reads carrying{" "}
         <Code>offset</Code>/<Code>limit</Code>, which a gate ignores by design.
       </P>
 
-      <H3>4.2 Cache reads dominate input tokens</H3>
+      <H3>{SECTIONS.cacheReads}</H3>
       <Caption>
         Table 3. Gate-eligible reads and the cache-read share of input tokens,
         per repository. With cache writes left out, the share is cache reads
@@ -497,7 +529,7 @@ export default function Page() {
         a share as mm-cli.
       </P>
 
-      <H3>4.3 Tokens and dollars are differently distributed</H3>
+      <H3>{SECTIONS.tokensAndDollars}</H3>
       <P>
         On mm-cli (Table 2), cache reads are 94.7% of all tokens but 54.7% of
         cost; output tokens are 0.33% of tokens but 9.6% of cost. These cost
@@ -508,7 +540,7 @@ export default function Page() {
         therefore not an argument about the invoice.
       </P>
 
-      <H3>4.4 The ceiling</H3>
+      <H3>{SECTIONS.ceiling}</H3>
       <Caption>
         Table 4. The ceiling: the most a free read gate could have saved, as a
         share of all input tokens (uncached input, cache writes and cache reads;
@@ -556,7 +588,7 @@ export default function Page() {
         this range.
       </P>
 
-      <H3>4.5 The cost of enforcement</H3>
+      <H3>{SECTIONS.enforcement}</H3>
       <P>
         With the gate in <Code>enforce</Code> mode a denied read is recoverable:
         the model reissues a targeted read. Observed recovery, from transcripts:
@@ -608,7 +640,7 @@ export default function Page() {
         about what it counts.
       </P>
 
-      <H3>4.6 The dominant cost driver</H3>
+      <H3>{SECTIONS.costDriver}</H3>
       <Caption>Table 6. Mean cost per query by position in the session.</Caption>
       <Table>
         <thead>
@@ -640,11 +672,11 @@ export default function Page() {
         monotonically rising per-query cost) is wrong, and we initially held it.
       </P>
 
-      <H2>5. Errors made and corrected</H2>
+      <H2>{SECTIONS.errors}</H2>
       <P>
         Reported because the paper&rsquo;s claim is about measurement discipline.
       </P>
-      <H3>5.1 Binary line-counting</H3>
+      <H3>{SECTIONS.lineCounting}</H3>
       <P>
         An early reporter counted newline <em>bytes</em> in binary files,
         reporting the five largest intercept candidates as four photographs and
@@ -652,7 +684,7 @@ export default function Page() {
         fell from 98 to 34. A first attempt using a NUL-byte grep returned
         inverted results on macOS.
       </P>
-      <H3>5.2 Unbounded persistence</H3>
+      <H3>{SECTIONS.persistence}</H3>
       <P>
         The first &ldquo;counted every re-read&rdquo; implementation assumed a
         read file remains in context for the remainder of the session, producing
@@ -660,7 +692,7 @@ export default function Page() {
         resets yielded $13.56, a 53x correction, in the direction that weakened
         our thesis.
       </P>
-      <H3>5.3 Unvalidated hook output</H3>
+      <H3>{SECTIONS.hookOutput}</H3>
       <P>
         The gate initially emitted <Code>{`{"decision":"block",...}`}</Code>,
         verified by piping JSON to the script by hand. Claude Code rejects that
@@ -669,13 +701,13 @@ export default function Page() {
         proceeded. Piping into a script validates the script, not the
         integration.
       </P>
-      <H3>5.4 Silent observe mode</H3>
+      <H3>{SECTIONS.observeMode}</H3>
       <P>
         Observe mode logged and allowed with no session-visible output, making
         correct operation indistinguishable from a failed hook. It now emits a
         message on every would-be interception.
       </P>
-      <H3>5.5 Permission widening</H3>
+      <H3>{SECTIONS.permissionWidening}</H3>
       <P>
         The gate&rsquo;s allow path initially emitted{" "}
         <Code>permissionDecision: &quot;allow&quot;</Code>, which does not mean
@@ -685,8 +717,8 @@ export default function Page() {
         silently.
       </P>
 
-      <H2>6. Discussion</H2>
-      <H3>6.1 The two numbers measure different things</H3>
+      <H2>{SECTIONS.discussion}</H2>
+      <H3>{SECTIONS.twoNumbers}</H3>
       <P>
         A savings counter measures tokens not transmitted under an assumed
         counterfactual. An invoice measures tokens actually billed. These
@@ -695,7 +727,7 @@ export default function Page() {
         turn re-transmits the full conversation. Reported token savings and
         observed cost increase are therefore both consistent and both correct.
       </P>
-      <H3>6.2 Why the target is small</H3>
+      <H3>{SECTIONS.smallTarget}</H3>
       <P>
         Input tokens in agentic sessions are dominated by re-transmission of
         accumulated conversation: cache reads are over 99.99% of uncached input
@@ -705,7 +737,7 @@ export default function Page() {
         addresses under 0.32% of input tokens in the best case.
       </P>
 
-      <H2>7. Limitations</H2>
+      <H2>{SECTIONS.limitations}</H2>
       <P>
         This is not a refutation of the published savings figure. Delegating a
         large read to a cheaper model plausibly does avoid most of those tokens;
@@ -753,7 +785,7 @@ export default function Page() {
         It establishes the price.
       </P>
 
-      <H2>8. Reproduction</H2>
+      <H2>{SECTIONS.reproduction}</H2>
       <P>
         The public repositories in our corpus are{" "}
         <Code>multimodeai/mm-cli</Code> and <Code>multimodeai/kaya-editor</Code>.
@@ -784,7 +816,7 @@ chmod +x hooks/size-gate.sh bin/token-tax
         repositories where the ceiling is materially higher. Four is a small n.
       </P>
 
-      <H3>Use of AI tools</H3>
+      <H3>{SECTIONS.aiUse}</H3>
       <P>
         The sessions measured are the author&rsquo;s own Claude Code sessions.
         The author used Claude Code to help build the measurement tools and to
@@ -793,7 +825,7 @@ chmod +x hooks/size-gate.sh bin/token-tax
         for the content.
       </P>
 
-      <H2>References</H2>
+      <H2>{SECTIONS.references}</H2>
       <ol className="mt-4 list-decimal space-y-2 pl-6 text-sm leading-relaxed">
         <li>
           D. Mazmanov. &ldquo;Portal by Spotify cut my Claude Code token usage

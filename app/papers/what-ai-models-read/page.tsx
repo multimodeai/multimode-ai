@@ -79,16 +79,29 @@ const Doi = ({ doi }: { doi: string }) => (
 // The PDF is built separately from papers/what-ai-models-read/main.tex; a
 // change to the text, tables or references belongs in both.
 
-// The contents list: every section heading on this page, in order.
+// Every section heading on this page. The headings below and the contents
+// list both take their labels from here.
+const SECTIONS = {
+  background: "1. Background and related work",
+  method: "2. Method",
+  results: "3. Results",
+  incidental: "4. An incidental finding",
+  limitations: "5. Limitations",
+  implications: "6. What this means if you ship a website",
+  aiUse: "Use of AI tools",
+  references: "References",
+} as const;
+
+// The contents list, in page order.
 const CONTENTS = contentsFrom([
-  "1. Background and related work",
-  "2. Method",
-  "3. Results",
-  "4. An incidental finding",
-  "5. Limitations",
-  "6. What this means if you ship a website",
-  ["Use of AI tools"],
-  "References",
+  SECTIONS.background,
+  SECTIONS.method,
+  SECTIONS.results,
+  SECTIONS.incidental,
+  SECTIONS.limitations,
+  SECTIONS.implications,
+  [SECTIONS.aiUse],
+  SECTIONS.references,
 ]);
 
 export default function Page() {
@@ -126,7 +139,7 @@ export default function Page() {
 
       <PaperContents items={CONTENTS} />
 
-      <H2>1. Background and related work</H2>
+      <H2>{SECTIONS.background}</H2>
       <P>
         A 2026 paper on rank manipulation in web-augmented language models, SIREN{" "}
         <Ref n="1" /> (arXiv 2607.21951), notes in its methods section that
@@ -160,7 +173,7 @@ export default function Page() {
         and varies only the channel each fact is written in.
       </P>
 
-      <H2>2. Method</H2>
+      <H2>{SECTIONS.method}</H2>
       <P>
         Two pages were published on a domain the author controls; both were
         added to the site on 26 August 2026. Neither URL had previously been
@@ -223,7 +236,7 @@ export default function Page() {
         cannot browse.
       </P>
 
-      <H2>3. Results</H2>
+      <H2>{SECTIONS.results}</H2>
       <Caption>
         Table 2. Facts retained, by channel, across the four assistants that
         fetched the pages.
@@ -269,7 +282,7 @@ export default function Page() {
         are excluded rather than scored as failures to retain.
       </P>
 
-      <H2>4. An incidental finding</H2>
+      <H2>{SECTIONS.incidental}</H2>
       <P>
         Unprompted, Claude reported that the page&apos;s metadata contained the
         terms &ldquo;SBIR&rdquo;, &ldquo;federal funding&rdquo; and &ldquo;grant
@@ -284,7 +297,7 @@ export default function Page() {
         read was the channel the author had never inspected.
       </P>
 
-      <H2>5. Limitations</H2>
+      <H2>{SECTIONS.limitations}</H2>
       <P>
         This measures retention, not retrieval, and the distinction is the most
         important thing in this paper. In every trial the model was handed a URL and instructed to read it. That
@@ -310,7 +323,7 @@ export default function Page() {
         salience, which the rotation controls for but does not eliminate.
       </P>
 
-      <H2>6. What this means if you ship a website</H2>
+      <H2>{SECTIONS.implications}</H2>
       <P>
         If a fact matters and it lives only in structured data, treat it as
         absent. Put every load-bearing claim in prose a person could read. Meta
@@ -327,14 +340,14 @@ export default function Page() {
         look is a different and harder problem.
       </P>
 
-      <H3>Use of AI tools</H3>
+      <H3>{SECTIONS.aiUse}</H3>
       <P>
         The assistants tested are the subject of the study. The author used
         Claude Code to help draft and edit parts of the text; the author checked
         the reported results and takes full responsibility for the content.
       </P>
 
-      <H2>References</H2>
+      <H2>{SECTIONS.references}</H2>
       <ol className="mt-4 list-decimal space-y-2 pl-6 text-sm leading-relaxed">
         <li>
           E. Caville, S. Kayser, S. Layeghy, B. Sung, S. Dolnicar and M.
