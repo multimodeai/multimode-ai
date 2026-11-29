@@ -797,8 +797,9 @@ chmod +x hooks/size-gate.sh bin/token-tax
         The first &ldquo;counted every re-read&rdquo; implementation assumed a
         read file remains in context for the remainder of the session, producing
         $722, 47% of billed cost. This ignores compaction. Bounding at context
-        resets yielded $13.56, a 53x correction, in the direction that weakened
-        our thesis.
+        resets yielded $13.56, a 53x correction that went against our working
+        hypothesis at the time, that re-reading files was a large cost, and that
+        supports the finding that the ceiling is small.
       </P>
       <H3>{SECTIONS.hookOutput}</H3>
       <P>
