@@ -112,7 +112,8 @@ export default function GroundTruthGuide() {
         <p className="mt-4 max-w-2xl text-warm-gray leading-relaxed">
           A chatbot will quote &ldquo;Sahih Muslim 5027&rdquo; with full confidence, whether or not
           that hadith exists. Ground Truth looks it up for you, so you are not taking the
-          chatbot&rsquo;s word for it. It is free, open source, and has no account or sign-up.
+          chatbot&rsquo;s word for it. It is free, with the source code public on GitHub, and has
+          no account or sign-up.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <a
@@ -163,7 +164,7 @@ export default function GroundTruthGuide() {
             <Mark kind="ok" />
             <span>
               <span className="text-charcoal font-medium">Tick:</span> the reference exists, and
-              any quoted words match it.
+              any quoted words Ground Truth matched to that reference are in it.
             </span>
           </li>
           <li className="flex gap-3">
@@ -268,15 +269,19 @@ export default function GroundTruthGuide() {
           </div>
         </div>
         <p className="mt-8 max-w-2xl text-warm-gray leading-relaxed">
-          A tick only means the reference exists and the words match the source. It is a check on
-          the citation, not a religious ruling. For questions of meaning, grading or practice, ask
-          a qualified scholar.
+          A tick only means the reference exists and any words matched to it are in the source.
+          It is a check on the citation, not a religious ruling. For questions of meaning, grading
+          or practice, ask a qualified scholar.
         </p>
       </section>
 
       {/* privacy */}
       <section className="mx-auto max-w-4xl px-6 py-14 border-t border-charcoal/10">
         <h2 className="text-3xl font-bold tracking-tight">Privacy, in plain words</h2>
+        <p className="mt-4 max-w-2xl text-warm-gray leading-relaxed">
+          This is what the browser extension does with your data. The command line tool for
+          developers is covered further down.
+        </p>
         <ul className="mt-6 max-w-2xl space-y-4 text-warm-gray leading-relaxed">
           <li>
             <span className="text-charcoal font-medium">Quran checks stay on your device.</span>{" "}
@@ -381,7 +386,9 @@ export default function GroundTruthGuide() {
             </span>{" "}
             when two references sit close together, or when the reference is written in an unusual
             place: at the start of the next sentence, or on its own line above the quote. A correct
-            hadith can then get a wrong exclamation mark. The picture below shows one such case.
+            hadith can then get a wrong exclamation mark. A made-up quote can also sit next to a
+            tick, because it was checked against a different reference. The picture below shows
+            one such case.
           </li>
           <li>
             <span className="text-charcoal font-medium">Only the six books.</span> Other
@@ -463,6 +470,12 @@ export default function GroundTruthGuide() {
             Load unpacked and choose the <code className={codeClass}>extension/</code> folder.
           </li>
         </ul>
+        <p className="mt-6 max-w-2xl text-warm-gray leading-relaxed">
+          One difference from the extension: when quoted words do not match the cited hadith, the
+          command line tool and MCP server can send that quoted phrase to hadeethenc.com, to
+          suggest where the words come from. Turn this off with{" "}
+          <code className={codeClass}>--no-hadeethenc</code>.
+        </p>
       </section>
 
       {/* get it */}
