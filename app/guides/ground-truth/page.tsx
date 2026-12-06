@@ -473,8 +473,9 @@ export default function GroundTruthGuide() {
         <p className="mt-6 max-w-2xl text-warm-gray leading-relaxed">
           One difference from the extension: when quoted words do not match the cited hadith, the
           command line tool and MCP server can send that quoted phrase to hadeethenc.com, to
-          suggest where the words come from. Turn this off with{" "}
-          <code className={codeClass}>--no-hadeethenc</code>.
+          suggest where the words come from. To turn this off, add{" "}
+          <code className={codeClass}>--no-hadeethenc</code> on the command line, or set{" "}
+          <code className={codeClass}>GROUND_TRUTH_HADEETHENC=off</code> for the MCP server.
         </p>
       </section>
 
