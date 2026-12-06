@@ -1,146 +1,449 @@
 import type { Metadata } from "next";
 
+const SHARE_TITLE = "Ground Truth: is that Quran verse or hadith real?";
+const SHARE_DESCRIPTION =
+  "A free browser extension for Chrome and Firefox. When an AI chatbot quotes the Quran or a hadith, it checks the reference and puts a mark next to it. Hadith are checked on Sunnah.com.";
+const SHARE_IMAGE = "/guides/ground-truth/01-can-correct-match.png";
+
 export const metadata: Metadata = {
-  title: "Ground Truth — Sounds right. Is it real? | Multimode AI",
-  description:
-    "Step-by-step setup guide: install the Ground Truth browser extension or MCP server, then check whether an AI's Quran citation actually exists and the Arabic matches the licensed text.",
+  title: "Ground Truth: check an AI's Quran and hadith citations | Multimode AI",
+  description: SHARE_DESCRIPTION,
   openGraph: {
-    title: "Ground Truth — Sounds right. Is it real?",
-    description:
-      "Step-by-step: install the browser extension or MCP server, then check an AI's Quran citation against the real, licensed text.",
+    title: SHARE_TITLE,
+    description: SHARE_DESCRIPTION,
     url: "https://multimodeai.com/guides/ground-truth",
     type: "article",
+    images: [{ url: SHARE_IMAGE, width: 1584, height: 682 }],
+  },
+  // Set here so the site-wide card title (which carries an em dash) is not inherited.
+  twitter: {
+    card: "summary_large_image",
+    title: SHARE_TITLE,
+    description: SHARE_DESCRIPTION,
+    images: [SHARE_IMAGE],
   },
 };
+
+const CHROME_URL =
+  "https://chromewebstore.google.com/detail/ground-truth/dfbjdoiolknmobgaklkhcnbimipdjlof";
+const FIREFOX_URL = "https://addons.mozilla.org/en-US/firefox/addon/ground-truth/";
+const GITHUB_URL = "https://github.com/multimodeai/ground-truth";
+const NPM_URL = "https://www.npmjs.com/package/@hududed/ground-truth-mcp";
+const PRIVACY_URL = "https://github.com/multimodeai/ground-truth/blob/main/PRIVACY.md";
+
+const IMG = "/guides/ground-truth";
+
+function Shot({
+  src,
+  width,
+  height,
+  alt,
+  caption,
+  narrow = false,
+}: {
+  src: string;
+  width: number;
+  height: number;
+  alt: string;
+  caption: React.ReactNode;
+  narrow?: boolean;
+}) {
+  return (
+    <figure className={`mt-8 m-0 ${narrow ? "max-w-sm" : "max-w-3xl"}`}>
+      {/* Opens the full-size picture: on a phone the text inside is small. */}
+      <a
+        href={`${IMG}/${src}`}
+        className="block overflow-hidden rounded-xl border border-charcoal/10 bg-white"
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={`${IMG}/${src}`}
+          width={width}
+          height={height}
+          alt={alt}
+          loading="lazy"
+          className="block w-full h-auto"
+        />
+      </a>
+      <figcaption className="mt-3 text-sm leading-relaxed text-warm-gray">{caption}</figcaption>
+    </figure>
+  );
+}
+
+function Mark({ kind }: { kind: "ok" | "bad" | "look" }) {
+  const style = {
+    ok: "bg-[#3f6b4f] text-white",
+    bad: "bg-[#a34a2f] text-white",
+    look: "bg-[#7a7468] text-white",
+  }[kind];
+  const symbol = { ok: "✓", bad: "!", look: "?" }[kind];
+  return (
+    <span
+      aria-hidden="true"
+      className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-sm font-bold ${style}`}
+    >
+      {symbol}
+    </span>
+  );
+}
+
+const linkClass = "text-sage-dark underline hover:no-underline";
+const codeClass = "text-sm bg-charcoal/5 rounded px-1.5 py-0.5 font-mono";
 
 export default function GroundTruthGuide() {
   return (
     <main className="bg-cream text-charcoal">
       {/* hero */}
-      <section className="mx-auto max-w-4xl px-6 pt-16 pb-8">
-        <a
-          href="/guides"
-          className="text-sm text-warm-gray hover:text-sage-dark transition-colors"
-        >
+      <section className="mx-auto max-w-4xl px-6 pt-16 pb-10">
+        <a href="/guides" className="text-sm text-warm-gray hover:text-sage-dark transition-colors">
           ← Guides
         </a>
         <p className="mt-6 text-xs uppercase tracking-[0.18em] text-sage-dark font-medium">
-          ground truth · chrome extension + mcp server
+          ground truth · free browser extension · version 0.10.0
         </p>
         <h1 className="mt-4 text-5xl sm:text-6xl font-bold leading-[1.02] tracking-tight text-balance">
-          Sounds right.{" "}
-          <span className="text-sage-dark italic">Is it real?</span>
+          Sounds right. <span className="text-sage-dark italic">Is it real?</span>
         </h1>
-        <p className="mt-6 max-w-2xl text-lg leading-relaxed text-warm-gray">
-          An AI can quote a Quran verse mid-answer with total confidence whether or not the
-          reference is real. Ground Truth checks it against the actual licensed text - free, two
-          ways to run it. Install the browser extension for chat tabs, or the MCP server for your
-          own agent. Same checking engine either way.
+        <p className="mt-6 max-w-2xl text-lg leading-relaxed text-charcoal">
+          Ground Truth is a free browser extension that checks the Quran verses and hadith an AI
+          chatbot quotes to you, and puts a small mark next to each one so you can see whether the
+          reference is real and the words match.
         </p>
-        <p className="mt-4 max-w-2xl text-sm text-warm-gray">
-          Why this exists, and the real bugs found building it against itself →{" "}
+        <p className="mt-4 max-w-2xl text-warm-gray leading-relaxed">
+          A chatbot will quote &ldquo;Sahih Muslim 5027&rdquo; with full confidence, whether or not
+          that hadith exists. Ground Truth looks it up for you, so you are not taking the
+          chatbot&rsquo;s word for it. It is free, open source, and has no account or sign-up.
+        </p>
+        <div className="mt-8 flex flex-wrap gap-3">
           <a
-            href="https://multimodeai.substack.com/p/ground-truth-a-fact-checker-for-ais"
-            className="text-sage-dark underline hover:no-underline"
+            href={CHROME_URL}
+            className="inline-block rounded-lg bg-sage-dark px-5 py-2.5 text-cream font-semibold hover:opacity-90 transition-opacity"
           >
-            read the full newsletter post
+            Add to Chrome
+          </a>
+          <a
+            href={FIREFOX_URL}
+            className="inline-block rounded-lg border border-sage-dark px-5 py-2.5 text-sage-dark font-semibold hover:bg-sage-dark hover:text-cream transition-colors"
+          >
+            Add to Firefox
+          </a>
+        </div>
+        <p className="mt-4 text-sm text-warm-gray">
+          The Chrome version also works in Edge and Brave. Reading time: about 5 minutes.
+        </p>
+      </section>
+
+      {/* what is new */}
+      <section className="mx-auto max-w-4xl px-6 py-14 border-t border-charcoal/10">
+        <p className="text-xs uppercase tracking-[0.18em] text-sage-dark font-medium">
+          new in 0.10.0
+        </p>
+        <h2 className="mt-3 text-3xl font-bold tracking-tight">Hadith, checked on Sunnah.com</h2>
+        <div className="mt-4 max-w-2xl space-y-4 text-warm-gray leading-relaxed">
+          <p>
+            Before version 0.10.0, Ground Truth could not tell whether a hadith number was real.
+            Now, when a chatbot cites a hadith from one of the six books (Bukhari, Muslim, Abu Dawud,
+            Tirmidhi, An-Nasa&rsquo;i, Ibn Majah), Ground Truth asks two questions:
+          </p>
+          <ol className="space-y-2 list-decimal pl-5 marker:font-semibold marker:text-sage-dark">
+            <li>
+              <span className="text-charcoal font-medium">Does that number exist</span> in that
+              collection on Sunnah.com?
+            </li>
+            <li>
+              <span className="text-charcoal font-medium">Are the quoted words in that hadith?</span>
+            </li>
+          </ol>
+          <p>Every hadith result links to Sunnah.com, so you can read the hadith there yourself.</p>
+        </div>
+
+        <h3 className="mt-10 text-xl font-semibold text-charcoal">The three marks</h3>
+        <ul className="mt-4 max-w-2xl space-y-4 text-warm-gray leading-relaxed">
+          <li className="flex gap-3">
+            <Mark kind="ok" />
+            <span>
+              <span className="text-charcoal font-medium">Tick:</span> the reference exists, and
+              any quoted words match it.
+            </span>
+          </li>
+          <li className="flex gap-3">
+            <Mark kind="bad" />
+            <span>
+              <span className="text-charcoal font-medium">Exclamation mark:</span> something is
+              wrong. The hadith number does not exist in that collection, the quoted words are not
+              in that hadith, or the Quran verse does not exist (&ldquo;Quran 2:290&rdquo;, when
+              Al-Baqarah has 286 verses).
+            </span>
+          </li>
+          <li className="flex gap-3">
+            <Mark kind="look" />
+            <span>
+              <span className="text-charcoal font-medium">Question mark:</span> worth a closer
+              look. The words are close but not the same (often just a different English
+              translation), or Ground Truth could not check this one.
+            </span>
+          </li>
+        </ul>
+        <p className="mt-4 max-w-2xl text-warm-gray leading-relaxed">
+          Hover over or click a mark to see what was found, and the link to Sunnah.com.
+        </p>
+
+        <h3 className="mt-10 text-xl font-semibold text-charcoal">Grades only with a name</h3>
+        <p className="mt-4 max-w-2xl text-warm-gray leading-relaxed">
+          Ground Truth never grades a hadith itself. Where Sunnah.com lists a grade, it is shown
+          with the name of the scholar or publisher who gave it, for example &ldquo;Grade
+          (Darussalam)&rdquo;. For Bukhari and Muslim it says the grade comes from the collection
+          itself.
+        </p>
+
+        <div className="mt-10 max-w-3xl rounded-lg border border-dashed border-charcoal/20 p-4 text-sm leading-relaxed text-warm-gray">
+          <span className="font-semibold text-charcoal">About the pictures.</span> All the
+          pictures on this page are examples made on a test page, using the extension&rsquo;s own
+          marks and boxes and answers recorded from Sunnah.com. The &ldquo;AI answer&rdquo; text in
+          them was written by us to show each case. Some of the quotes are made up on purpose, to
+          show what a wrong one looks like. Tap or click a picture to see it full size.
+        </div>
+
+        <Shot
+          src="01-can-correct-match.png"
+          width={1584}
+          height={682}
+          alt="An AI answer quoting Sahih al-Bukhari 2017 about the Night of Qadr, with a green tick. The box says the wording matches Sunnah.com, the grade is Sahih from al-Bukhari's own collection, and links to Sunnah.com."
+          caption="Right number, right words: a tick, the grade with its source, and a link to read it on Sunnah.com."
+        />
+        <Shot
+          src="02-can-number-does-not-exist.png"
+          width={1584}
+          height={504}
+          alt="An AI answer citing Sahih Muslim 5027, with a red exclamation mark. The box says Sahih Muslim has no hadith numbered 5027 on Sunnah.com."
+          caption="A hadith number that does not exist: Sahih Muslim has no hadith 5027 on Sunnah.com."
+        />
+        <Shot
+          src="03-can-made-up-words.png"
+          width={1584}
+          height={752}
+          alt="An AI answer with a made-up saying about eating dates on Friday, cited as Sahih al-Bukhari 1, with a red exclamation mark. The box says these words are not in that hadith."
+          caption="A real number with made-up words under it. The saying here was invented for the test. Bukhari 1 exists, but these words are not in it."
+        />
+        <Shot
+          src="04-can-other-translation.png"
+          width={1768}
+          height={698}
+          alt="An AI answer quoting 'Actions are judged by intentions' as Sahih al-Bukhari 1, with a grey question mark. The box says it is worded differently from Sunnah.com's English and is probably another translation."
+          caption="A well-known hadith in a different English translation gets a question mark: compare the wording with Sunnah.com's English."
+        />
+        <Shot
+          src="05-can-grade-with-grader.png"
+          width={1768}
+          height={628}
+          alt="An AI answer quoting 'Seeking knowledge is a duty upon every Muslim' as Sunan Ibn Majah 224, with a green tick. The box shows the grade with its source: Grade (Darussalam): chain is very weak."
+          caption="The tick means the words are in Ibn Majah 224. The grade is shown with who gave it (Darussalam), never as Ground Truth's own judgment."
+        />
+      </section>
+
+      {/* does and does not */}
+      <section className="mx-auto max-w-4xl px-6 py-14 border-t border-charcoal/10">
+        <h2 className="text-3xl font-bold tracking-tight">What it does, and what it does not</h2>
+        <div className="mt-6 grid gap-8 sm:grid-cols-2 max-w-3xl">
+          <div>
+            <h3 className="font-semibold text-charcoal">It does</h3>
+            <ul className="mt-3 space-y-2 text-warm-gray leading-relaxed list-disc pl-5">
+              <li>Check that a Quran surah and verse exist.</li>
+              <li>Check quoted Arabic against the Quran text, ignoring vowel marks.</li>
+              <li>Flag a surah name that does not match its number.</li>
+              <li>Check that a hadith number exists in that collection on Sunnah.com.</li>
+              <li>Check that quoted words are in that hadith.</li>
+              <li>Link every hadith result to Sunnah.com.</li>
+            </ul>
+          </div>
+          <div>
+            <h3 className="font-semibold text-charcoal">It does not</h3>
+            <ul className="mt-3 space-y-2 text-warm-gray leading-relaxed list-disc pl-5">
+              <li>Grade a hadith, or say whether it is authentic.</li>
+              <li>Rule on fiqh.</li>
+              <li>Explain or judge tafsir.</li>
+              <li>Score an English paraphrase of a verse.</li>
+              <li>Tell you whether the chatbot&rsquo;s answer is right.</li>
+            </ul>
+          </div>
+        </div>
+        <p className="mt-8 max-w-2xl text-warm-gray leading-relaxed">
+          A tick only means the reference exists and the words match the source. It is a check on
+          the citation, not a religious ruling. For questions of meaning, grading or practice, ask
+          a qualified scholar.
+        </p>
+      </section>
+
+      {/* privacy */}
+      <section className="mx-auto max-w-4xl px-6 py-14 border-t border-charcoal/10">
+        <h2 className="text-3xl font-bold tracking-tight">Privacy, in plain words</h2>
+        <ul className="mt-6 max-w-2xl space-y-4 text-warm-gray leading-relaxed">
+          <li>
+            <span className="text-charcoal font-medium">Quran checks stay on your device.</span>{" "}
+            The whole Quran text is inside the extension, so nothing is sent anywhere.
+          </li>
+          <li>
+            <span className="text-charcoal font-medium">
+              For hadith, only the reference is sent.
+            </span>{" "}
+            Something like &ldquo;bukhari:1&rdquo; goes to Ground Truth&rsquo;s small lookup
+            service, which looks it up in its copy of Sunnah.com. Never the page, your question or
+            the quoted words.
+          </li>
+          <li>
+            <span className="text-charcoal font-medium">Your IP address</span> reaches the lookup
+            service, as with any web request. It is used only to limit how many requests one
+            address can make, and it is not logged.
+          </li>
+          <li>
+            <span className="text-charcoal font-medium">You can switch the hadith check off</span>{" "}
+            in the popup (click the Ground Truth icon in your browser&rsquo;s toolbar). Hadith
+            results then show a Sunnah.com link to check by hand.
+          </li>
+          <li>No accounts, no tracking, no analytics.</li>
+        </ul>
+        <p className="mt-6 text-sm text-warm-gray">
+          The full policy is{" "}
+          <a href={PRIVACY_URL} className={linkClass}>
+            on GitHub
           </a>
           .
         </p>
       </section>
 
-      {/* step 1: install the browser extension */}
+      {/* try it */}
       <section className="mx-auto max-w-4xl px-6 py-14 border-t border-charcoal/10">
-        <p className="text-xs uppercase tracking-[0.18em] text-sage-dark font-medium">
-          step 1 of 3
-        </p>
-        <h2 className="mt-3 text-3xl font-bold tracking-tight">Install the browser extension</h2>
-        <p className="mt-4 max-w-2xl text-warm-gray leading-relaxed">
-          Works today in Chrome, Edge, Brave - any Chromium browser. Live on the Chrome Web
-          Store:
-        </p>
-        <p className="mt-4">
-          <a
-            href="https://chromewebstore.google.com/detail/ground-truth/dfbjdoiolknmobgaklkhcnbimipdjlof"
-            className="inline-block rounded-lg bg-sage-dark px-5 py-2.5 text-cream font-semibold hover:opacity-90 transition-opacity"
-          >
-            Add to Chrome - free
-          </a>
-        </p>
-        <p className="mt-6 max-w-2xl text-sm text-warm-gray leading-relaxed">
-          Prefer to run from source instead?
-        </p>
-        <ol className="mt-3 max-w-2xl space-y-3 text-warm-gray leading-relaxed list-decimal list-inside marker:font-semibold marker:text-sage-dark">
+        <h2 className="text-3xl font-bold tracking-tight">How to try it</h2>
+        <ol className="mt-6 max-w-2xl space-y-4 text-warm-gray leading-relaxed list-decimal pl-5 marker:font-semibold marker:text-sage-dark">
           <li>
-            Clone the repo:{" "}
-            <code className="text-sm bg-charcoal/5 rounded px-1.5 py-0.5 font-mono">
-              git clone https://github.com/multimodeai/ground-truth.git
-            </code>
+            Install it from the{" "}
+            <a href={CHROME_URL} className={linkClass}>
+              Chrome Web Store
+            </a>{" "}
+            or{" "}
+            <a href={FIREFOX_URL} className={linkClass}>
+              Firefox Add-ons
+            </a>
+            .
           </li>
           <li>
-            Open{" "}
-            <code className="text-sm bg-charcoal/5 rounded px-1.5 py-0.5 font-mono">
-              chrome://extensions
-            </code>{" "}
-            (or <code className="text-sm bg-charcoal/5 rounded px-1.5 py-0.5 font-mono">edge://extensions</code>,{" "}
-            <code className="text-sm bg-charcoal/5 rounded px-1.5 py-0.5 font-mono">brave://extensions</code>)
+            Open the AI chatbot you use and ask for a hadith with its number, for example:{" "}
+            <span className="text-charcoal">
+              &ldquo;Give me a hadith about seeking knowledge, with the collection and hadith
+              number.&rdquo;
+            </span>
           </li>
           <li>
-            Toggle <span className="font-semibold text-charcoal">Developer mode</span> on, top
-            right
+            After a moment a mark appears next to the reference. Hover over or click it for
+            the details.
           </li>
           <li>
-            Click <span className="font-semibold text-charcoal">Load unpacked</span>
-          </li>
-          <li>
-            Select the repo&rsquo;s{" "}
-            <code className="text-sm bg-charcoal/5 rounded px-1.5 py-0.5 font-mono">extension/</code>{" "}
-            folder
+            On any other page, select some text, right-click, and choose{" "}
+            <span className="text-charcoal font-medium">Check with Ground Truth</span>. You can
+            also paste text into the popup.
           </li>
         </ol>
-        <p className="mt-5 max-w-2xl text-sm text-warm-gray leading-relaxed">
-          Also works without any of the seven supported sites: select any text on any page,
-          right-click, choose &ldquo;Check with Ground Truth&rdquo; - or paste text directly into
-          the toolbar popup.
+        <p className="mt-6 max-w-2xl text-sm text-warm-gray leading-relaxed">
+          The marks appear by themselves on seven of the most used AI chatbot websites (the store
+          page lists them). On every other website, use the right-click check.
+        </p>
+
+        <div className="mt-2 grid gap-x-8 sm:grid-cols-2 items-start max-w-3xl">
+          <Shot
+            src="11-right-click-panel.png"
+            width={784}
+            height={402}
+            alt="The Ground Truth panel after a right-click check: Quran 2:290 marked invalid because Al-Baqarah has 286 verses, and Sahih al-Bukhari 9999 marked not found on Sunnah.com."
+            caption="Right-click a selection on any page: Quran and hadith results together."
+          />
+          <Shot
+            src="12-popup.png"
+            width={744}
+            height={1192}
+            narrow
+            alt="The Ground Truth popup with pasted text, results for Sahih al-Bukhari 2017 (reference found) and Sahih Muslim 5027 (not found), and the switch for checking hadith references on Sunnah.com."
+            caption="The popup: paste text to check it. The switch at the bottom turns the online hadith check on or off."
+          />
+        </div>
+      </section>
+
+      {/* cannot yet */}
+      <section className="mx-auto max-w-4xl px-6 py-14 border-t border-charcoal/10">
+        <h2 className="text-3xl font-bold tracking-tight">What it cannot do yet</h2>
+        <p className="mt-4 max-w-2xl text-warm-gray leading-relaxed">
+          It is a young tool, and these are the gaps we know about. When in doubt, open the
+          Sunnah.com link and read the hadith yourself.
+        </p>
+        <ul className="mt-6 max-w-2xl space-y-3 text-warm-gray leading-relaxed list-disc pl-5">
+          <li>
+            <span className="text-charcoal font-medium">
+              It can pair a quote with the wrong reference
+            </span>{" "}
+            when two references sit close together, or when the reference is written in an unusual
+            place: at the start of the next sentence, or on its own line above the quote. A correct
+            hadith can then get a wrong exclamation mark. The picture below shows one such case.
+          </li>
+          <li>
+            <span className="text-charcoal font-medium">Only the six books.</span> Other
+            collections, such as Muwatta Malik or Riyad as-Salihin, are not checked yet.
+          </li>
+          <li>
+            <span className="text-charcoal font-medium">It needs the number.</span> A hadith quoted
+            with no collection and number is not checked.
+          </li>
+          <li>
+            <span className="text-charcoal font-medium">English wording varies.</span> There is
+            more than one English translation, so a question mark often just means &ldquo;compare
+            the wording&rdquo;, not &ldquo;wrong&rdquo;.
+          </li>
+          <li>
+            <span className="text-charcoal font-medium">If the lookup service is down,</span>{" "}
+            hadith results show a question mark and an &ldquo;Open on Sunnah.com&rdquo; link
+            instead.
+          </li>
+        </ul>
+        <Shot
+          src="08-cannot-bracket-before-says.png"
+          width={1768}
+          height={610}
+          alt="An AI answer naming Sahih al-Bukhari 1 and then, in brackets, Sahih Muslim 223 before a made-up quote. Bukhari 1 gets the exclamation mark and Muslim 223 gets only a tick, because the quote was checked against the earlier reference."
+          caption="A known gap: the made-up quote follows Muslim 223 in brackets, but it is checked against Bukhari 1, the reference before it. Muslim 223 gets only a tick for existing."
+        />
+        <p className="mt-8 max-w-2xl text-warm-gray leading-relaxed">
+          Found another case where it gets something wrong?{" "}
+          <a href={`${GITHUB_URL}/issues/new/choose`} className={linkClass}>
+            Report it on GitHub
+          </a>{" "}
+          (no coding needed), or email{" "}
+          <a href="mailto:support@multimodeai.com" className={linkClass}>
+            support@multimodeai.com
+          </a>
+          .
         </p>
       </section>
 
-      {/* step 2: install the mcp server */}
+      {/* developers */}
       <section className="mx-auto max-w-4xl px-6 py-14 border-t border-charcoal/10">
         <p className="text-xs uppercase tracking-[0.18em] text-sage-dark font-medium">
-          step 2 of 3 · optional, or alongside step 1
+          for developers
         </p>
-        <h2 className="mt-3 text-3xl font-bold tracking-tight">Install the MCP server</h2>
+        <h2 className="mt-3 text-3xl font-bold tracking-tight">Command line and MCP server</h2>
         <p className="mt-4 max-w-2xl text-warm-gray leading-relaxed">
-          Building with an agent instead of (or alongside) a browser? The MCP server exposes the
-          exact same checking engine as a tool any MCP-compatible client can call on its own
-          drafted answer, before a citation ever reaches you.
+          The same checks are on npm as{" "}
+          <code className={codeClass}>@hududed/ground-truth-mcp</code>, for scripts and for AI
+          agents that can check their own citations before showing them to anyone.
         </p>
-        <ol className="mt-6 max-w-2xl space-y-4 text-warm-gray leading-relaxed list-decimal list-inside marker:font-semibold marker:text-sage-dark">
+        <ul className="mt-6 max-w-2xl space-y-5 text-warm-gray leading-relaxed">
           <li>
-            Already on npm as{" "}
-            <code className="text-sm bg-charcoal/5 rounded px-1.5 py-0.5 font-mono">
-              @hududed/ground-truth-mcp
-            </code>{" "}
-            - no clone needed:
+            Check some text from the command line:
             <pre className="mt-2 rounded-lg border border-charcoal/10 bg-charcoal text-cream text-xs p-4 overflow-x-auto">
-npx -y @hududed/ground-truth-mcp
+              npx -y @hududed/ground-truth-mcp check &quot;your text here&quot;
             </pre>
           </li>
           <li>
-            Claude Code, one line:
+            Add it to any MCP client as a server:
             <pre className="mt-2 rounded-lg border border-charcoal/10 bg-charcoal text-cream text-xs p-4 overflow-x-auto">
-claude mcp add ground-truth -- npx -y @hududed/ground-truth-mcp
-            </pre>
-          </li>
-          <li>
-            Claude Desktop - add this to your config (
-            <code className="text-sm bg-charcoal/5 rounded px-1.5 py-0.5 font-mono">
-              ~/Library/Application Support/Claude/claude_desktop_config.json
-            </code>{" "}
-            on macOS):
-            <pre className="mt-2 rounded-lg border border-charcoal/10 bg-charcoal text-cream text-xs p-4 overflow-x-auto">
-{`{
+              {`{
   "mcpServers": {
     "ground-truth": {
       "command": "npx",
@@ -149,172 +452,45 @@ claude mcp add ground-truth -- npx -y @hududed/ground-truth-mcp
   }
 }`}
             </pre>
-          </li>
-          <li>Restart Claude Desktop (or reload Claude Code) - it&rsquo;s live.</li>
-        </ol>
-        <p className="mt-5 max-w-2xl text-sm text-warm-gray leading-relaxed">
-          Working from a local checkout instead of the published package? Point{" "}
-          <code className="text-sm bg-charcoal/5 rounded px-1.5 py-0.5 font-mono">command</code> at{" "}
-          <code className="text-sm bg-charcoal/5 rounded px-1.5 py-0.5 font-mono">
-            node /absolute/path/to/ground-truth/mcp-server/server.js
-          </code>
-          . To verify it yourself against the real MCP transport:{" "}
-          <code className="text-sm bg-charcoal/5 rounded px-1.5 py-0.5 font-mono">
-            cd mcp-server &amp;&amp; npm install &amp;&amp; node test.js
-          </code>
-          .
-        </p>
-      </section>
-
-      {/* step 3: try it */}
-      <section className="mx-auto max-w-4xl px-6 py-14 border-t border-charcoal/10">
-        <p className="text-xs uppercase tracking-[0.18em] text-sage-dark font-medium">
-          step 3 of 3
-        </p>
-        <h2 className="mt-3 text-3xl font-bold tracking-tight">Try it</h2>
-        <p className="mt-4 max-w-2xl text-warm-gray leading-relaxed">
-          However you installed it, the test is the same: give an AI a reason to cite a verse,
-          then watch what happens.
-        </p>
-        <div className="mt-6 max-w-2xl space-y-5 text-warm-gray leading-relaxed">
-          <p>
-            <span className="font-semibold text-charcoal">Installed the extension?</span> Ask
-            ChatGPT, Claude, Gemini, Grok, Google AI Mode, Perplexity, or Meta AI to quote a Quran
-            verse. Within a second or two a small mark lands right next to the citation - green if
-            it checks out, red if it doesn&rsquo;t, amber if something more specific is going on
-            (right verse, wrong number, that kind of thing). Click the mark for a word-level
-            explanation.
-          </p>
-          <p>
-            <span className="font-semibold text-charcoal">Installed the MCP server?</span> Ask
-            your MCP-connected agent (Claude Desktop, Claude Code, Cursor) to quote a verse, then
-            ask it to check its own citation with Ground Truth. It calls{" "}
-            <code className="text-sm bg-charcoal/5 rounded px-1.5 py-0.5 font-mono">
-              check_quran_citation
-            </code>{" "}
-            (or{" "}
-            <code className="text-sm bg-charcoal/5 rounded px-1.5 py-0.5 font-mono">
-              check_hadith_citation
-            </code>{" "}
-            for a hadith) and reports the verdict back to you - before a bad citation ever gets
-            presented as settled.
-          </p>
-        </div>
-
-        <figure className="mt-10 m-0">
-          <div className="overflow-hidden rounded-xl border border-charcoal/10 bg-[#0b0f16]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="https://pub-51e7ecd47a73445c86f602cbae7029dd.r2.dev/guides/ground-truth/auto-scan-badges.png"
-              alt="Ground Truth badges appearing inline next to five Quran citations in a chat response"
-              className="block w-full h-auto"
-            />
-          </div>
-          <figcaption className="mt-3 text-sm text-warm-gray">
-            What the extension looks like right after step 3 - five citations, badges appearing
-            inline, no copy-paste.
-          </figcaption>
-        </figure>
-        <figure className="mt-10 m-0">
-          <div className="overflow-hidden rounded-xl border border-charcoal/10 bg-[#0b0f16]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="https://pub-51e7ecd47a73445c86f602cbae7029dd.r2.dev/guides/ground-truth/mismatch-tooltip-expanded.png"
-              alt="Expanded tooltip showing exactly which word differs between the quoted Arabic and the real ayah"
-              className="block w-full h-auto"
-            />
-          </div>
-          <figcaption className="mt-3 text-sm text-warm-gray">
-            Click a mark to see why - a word-level diff against the licensed source.
-          </figcaption>
-        </figure>
-        <figure className="mt-10 m-0">
-          <div className="overflow-hidden rounded-xl border border-charcoal/10 bg-[#0b0f16]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="https://pub-51e7ecd47a73445c86f602cbae7029dd.r2.dev/guides/ground-truth/mcp-citation-check.png"
-              alt="Claude Code auto-triggering the Ground Truth MCP tool on the phrase 'check these citations', correctly reporting one valid, one fabricated, and one name/number-mismatched Quran reference"
-              className="block w-full h-auto"
-            />
-          </div>
-          <figcaption className="mt-3 text-sm text-warm-gray">
-            The MCP server in Claude Code - the tool triggered on its own, no need to name it, and
-            correctly called out the fabricated and mismatched references.
-          </figcaption>
-        </figure>
-
-        <div className="mt-10 max-w-2xl">
-          <h3 className="font-semibold text-charcoal">What green, red, and amber mean</h3>
-          <ul className="mt-3 space-y-2 text-sm leading-relaxed text-warm-gray list-disc list-inside">
-            <li>
-              <span className="text-charcoal font-medium">Reference validity</span> - does the
-              cited surah:ayah exist (&ldquo;Quran 2:290&rdquo; doesn&rsquo;t - Al-Baqarah only
-              runs to 286).
-            </li>
-            <li>
-              <span className="text-charcoal font-medium">Arabic exact-match</span> - if Arabic is
-              quoted, diffed against the licensed Tanzil Uthmani text.
-            </li>
-            <li>
-              <span className="text-charcoal font-medium">Name/number mismatch</span> - a real
-              ayah cited under a surah name that doesn&rsquo;t match the stated number.
-            </li>
-            <li>
-              <span className="text-charcoal font-medium">Hadith wording</span> (MCP server only,
-              today) - if a hadith&rsquo;s wording is quoted, checked live against
-              HadeethEnc&rsquo;s public Hadith Encyclopedia; confirming the exact collection+number
-              is a stub until a licensed source is available.
-            </li>
-            <li>
-              <span className="text-charcoal font-medium">Does not</span> grade hadith
-              authenticity, rule on fiqh, interpret tafsir, or score an English paraphrase - none
-              of those are shipped, on purpose.
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      {/* get it - compact reference, not the main content */}
-      <section className="mx-auto max-w-4xl px-6 py-12 border-t border-charcoal/10 bg-beige">
-        <h2 className="text-sm uppercase tracking-[0.14em] text-sage-dark font-semibold">
-          Get it
-        </h2>
-        <div className="mt-5 grid gap-6 sm:grid-cols-3 text-sm">
-          <div>
-            <h3 className="font-semibold text-charcoal">MCP server</h3>
-            <pre className="mt-2 rounded-lg border border-charcoal/10 bg-charcoal text-cream text-xs p-3 overflow-x-auto">
-npx -y @hududed/ground-truth-mcp
-            </pre>
-            <p className="mt-2 text-warm-gray">
-              <a
-                href="https://www.npmjs.com/package/@hududed/ground-truth-mcp"
-                className="text-sage-dark underline hover:no-underline"
-              >
-                npmjs.com/package/@hududed/ground-truth-mcp
-              </a>
+            <p className="mt-3">
+              It offers two tools, <code className={codeClass}>check_quran_citation</code> and{" "}
+              <code className={codeClass}>check_hadith_citation</code>.
             </p>
-          </div>
+          </li>
+          <li>
+            To run the extension from source, clone the repository, open{" "}
+            <code className={codeClass}>chrome://extensions</code>, turn on Developer mode, click
+            Load unpacked and choose the <code className={codeClass}>extension/</code> folder.
+          </li>
+        </ul>
+      </section>
+
+      {/* get it */}
+      <section className="mx-auto max-w-4xl px-6 py-12 border-t border-charcoal/10 bg-beige">
+        <h2 className="text-sm uppercase tracking-[0.14em] text-sage-dark font-semibold">Get it</h2>
+        <div className="mt-5 grid gap-6 sm:grid-cols-2 text-sm">
           <div>
             <h3 className="font-semibold text-charcoal">Browser extension</h3>
             <p className="mt-2 text-warm-gray leading-relaxed">
-              Live on the{" "}
-              <a
-                href="https://chromewebstore.google.com/detail/ground-truth/dfbjdoiolknmobgaklkhcnbimipdjlof"
-                className="text-sage-dark underline hover:no-underline"
-              >
+              <a href={CHROME_URL} className={linkClass}>
                 Chrome Web Store
+              </a>{" "}
+              (also Edge and Brave)
+              <br />
+              <a href={FIREFOX_URL} className={linkClass}>
+                Firefox Add-ons
               </a>
-              . Loading unpacked from source (Step 1 above) still works too.
             </p>
           </div>
           <div>
-            <h3 className="font-semibold text-charcoal">Source code</h3>
-            <p className="mt-2 text-warm-gray">
-              <a
-                href="https://github.com/multimodeai/ground-truth"
-                className="text-sage-dark underline hover:no-underline"
-              >
+            <h3 className="font-semibold text-charcoal">Source code and npm</h3>
+            <p className="mt-2 text-warm-gray leading-relaxed">
+              <a href={GITHUB_URL} className={linkClass}>
                 github.com/multimodeai/ground-truth
+              </a>
+              <br />
+              <a href={NPM_URL} className={linkClass}>
+                npmjs.com/package/@hududed/ground-truth-mcp
               </a>
             </p>
             <p className="mt-1 text-warm-gray">FSL-1.1-MIT licensed.</p>
@@ -322,31 +498,23 @@ npx -y @hududed/ground-truth-mcp
         </div>
       </section>
 
-      {/* footer / honesty note */}
+      {/* sources */}
       <footer className="mx-auto max-w-4xl px-6 py-12 border-t border-charcoal/10 text-sm text-warm-gray">
-        <p className="rounded-lg border border-dashed border-charcoal/20 p-4">
-          <span className="font-semibold text-charcoal">Honesty note.</span> Quran text is
-          Tanzil Project&rsquo;s licensed Uthmani text (tanzil.net), used with attribution.
-          Hadith checking is half-shipped: wording is checked live via HadeethEnc today;
-          confirming a specific collection-and-number reference still needs a licensed source not
-          yet granted.
+        <p className="rounded-lg border border-dashed border-charcoal/20 p-4 leading-relaxed">
+          <span className="font-semibold text-charcoal">Sources.</span> Quran text: the Tanzil
+          Project&rsquo;s Uthmani text (tanzil.net), used with attribution under its license.
+          Hadith text and grades: Sunnah.com, with English translations belonging to their
+          publishers. None of the hadith text is stored in the extension or the npm package.
         </p>
         <p className="mt-4">
-          Found a miss, or want to help wire up the next data source (sunnah.com, dorar.net)?{" "}
+          How it was first built, and the bugs found along the way:{" "}
           <a
-            href="https://github.com/multimodeai/ground-truth/issues/new/choose"
-            className="text-sage-dark underline hover:no-underline"
+            href="https://multimodeai.substack.com/p/ground-truth-a-fact-checker-for-ais"
+            className={linkClass}
           >
-            Open an issue
-          </a>
-          , or email{" "}
-          <a
-            href="mailto:support@multimodeai.com"
-            className="text-sage-dark underline hover:no-underline"
-          >
-            support@multimodeai.com
-          </a>
-          .
+            the newsletter post
+          </a>{" "}
+          (written for an earlier version).
         </p>
       </footer>
     </main>
