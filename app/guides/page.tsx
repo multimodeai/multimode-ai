@@ -36,10 +36,10 @@ const guides: Guide[] = [
     slug: "ground-truth",
     title: "Ground Truth",
     tagline:
-      "A Chrome extension and MCP server that check whether an AI's Quran citation actually exists, and whether the Arabic it quoted matches the real text.",
-    image: "https://pub-51e7ecd47a73445c86f602cbae7029dd.r2.dev/guides/ground-truth/auto-scan-badges.png",
+      "A free browser extension for Chrome and Firefox, plus an MCP server, that checks the Quran and hadith an AI chatbot quotes: does the reference exist, and do the quoted words match. Hadith are checked on Sunnah.com.",
+    image: "/guides/ground-truth/01-can-correct-match.png",
     kind: "Extension + MCP",
-    verdict: "Deterministic, not an AI judgment call. Free. Open for anyone to help extend.",
+    verdict: "A plain check against the source, not an AI judgment call. Never grades a hadith. Free.",
   },
   {
     slug: "token-tax",
