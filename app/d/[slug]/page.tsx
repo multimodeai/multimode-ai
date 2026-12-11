@@ -70,7 +70,7 @@ export default async function DemoPage({
             <li>Answers every call you can&apos;t, in your business&apos;s name.</li>
             <li>Gets the job details and texts them to you, so you call back ready to quote.</li>
             <li>Texts the customer so they know they&apos;ve been heard and stop dialing around.</li>
-            <li>Later, asks happy customers for a Google review.</li>
+            <li>Asks customers for a Google review after the job.</li>
           </ul>
         </section>
 

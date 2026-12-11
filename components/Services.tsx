@@ -14,7 +14,7 @@ const services: {
     features: [
       "Set up on your existing number",
       "Texts the customer so they stop calling around",
-      "Asks happy customers for a Google review",
+      "Asks customers for a Google review after the job",
     ],
   },
   {
