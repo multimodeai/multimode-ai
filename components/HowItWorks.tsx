@@ -1,15 +1,15 @@
 const steps = [
   {
     number: "01",
-    title: "show me your last pursuit",
+    title: "show me the real thing",
     description:
-      "A solicitation you chased, or one you missed. I want the real thing, not a description of it. Half an hour, no deck.",
+      "A call you missed, a tender you chased, data that cannot leave the building. I want the real thing, not a description of it. Half an hour, no deck.",
   },
   {
     number: "02",
-    title: "paid pilot, fixed scope",
+    title: "pick a package",
     description:
-      "A discounted, time-boxed engagement against your actual workflow. You get working software; I get to build it against real constraints instead of guesses.",
+      "Start with one of the packages below, priced up front and scoped with you, or ask about phone answering, data licensing and AI security testing, which are priced separately. You get working software; I get to build it against real constraints instead of guesses.",
   },
   {
     number: "03",
