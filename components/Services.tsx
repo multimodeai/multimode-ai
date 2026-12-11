@@ -14,7 +14,7 @@ const services: {
     features: [
       "Matched against your real capability, not keywords",
       "Deadlines, eligibility, and set-aside status surfaced up front",
-      "Built by someone who has written funded SBIR proposals",
+      "Built by someone who has worked on federal proposals",
     ],
   },
   {
