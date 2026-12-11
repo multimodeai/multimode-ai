@@ -6,7 +6,7 @@ Project instructions for Claude Code when working on multimode-ai.
 
 ## Project Overview
 
-multimode-ai is the marketing site for Multimode AI LLC — a Next.js 14 App Router static site deployed on Vercel. Current functionality is a single-page landing (Hero → Services → HowItWorks → WhyUs → Contact → Footer) plus a contact form. The site drives consulting inquiries for solo-dev AI engineering work.
+multimode-ai is the marketing site for Multimode AI LLC — a Next.js 14 App Router static site deployed on Vercel. Current functionality is a single-page landing (Hero → Services → HowItWorks → Packages → WhyUs → Contact → Footer) plus a contact form. The site drives consulting inquiries for solo-dev AI engineering work.
 
 The current active build is **prompt-kit hosting** — adding a hardened `/promptkit/[slug]` dynamic route that serves gated lead-magnet content. The full spec is in `specs/promptkit-hosting.md`.
 

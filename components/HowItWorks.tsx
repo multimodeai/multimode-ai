@@ -1,9 +1,9 @@
 const steps = [
   {
     number: "01",
-    title: "show me your last pursuit",
+    title: "show me the real thing",
     description:
-      "A solicitation you chased, or one you missed. I want the real thing, not a description of it. Half an hour, no deck.",
+      "A call you missed, a tender you chased, a process nobody checks. I want the real thing, not a description of it. Half an hour, no deck.",
   },
   {
     number: "02",

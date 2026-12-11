@@ -43,7 +43,7 @@ export default function Contact() {
           let's see if this is worth your time.
         </h2>
         <p className="text-warm-gray mb-12">
-          bring a solicitation you chased or missed. thirty minutes, no deck, and
+          bring the job that is eating your time. thirty minutes, no deck, and
           I&apos;ll tell you straight if I am not the right fit.
         </p>
 

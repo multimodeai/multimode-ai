@@ -8,11 +8,22 @@ export default function Hero() {
           that has rules.
         </h1>
         <p className="text-lg md:text-xl text-warm-gray max-w-2xl mb-10 leading-relaxed">
-          Federal proposals, grant compliance, sensitive data. I build systems
-          that find the work, keep the paperwork straight, and{" "}
-          <span className="text-charcoal">show their working</span> — so you can
-          check what they did instead of trusting them.
+          Phone answering for small businesses, funding and tender work, private
+          AI for sensitive data. I build systems that do the work, follow your
+          rules, and <span className="text-charcoal">show their working</span>,
+          so you can check what they did instead of trusting them.
         </p>
+        <div className="flex flex-wrap gap-x-10 gap-y-4 mb-10 border-t border-charcoal/10 pt-8 max-w-2xl">
+          <div>
+            <div className="text-2xl md:text-3xl font-semibold tracking-tight tabular-nums">
+              $3.6M+
+            </div>
+            <div className="text-sm text-warm-gray mt-1">
+              in federal research funding awarded: NASA EPSCoR, Navy SBIR, US
+              Space Force SBIR
+            </div>
+          </div>
+        </div>
         <div className="flex flex-wrap items-center gap-4">
           <a
             href="#services"

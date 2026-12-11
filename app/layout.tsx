@@ -5,7 +5,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Multimode AI — AI agents for work that has rules",
   description:
-    "Federal proposals, grant compliance, sensitive data. Systems that find the work, keep the paperwork straight, and show their working.",
+    "Phone answering for small businesses, funding and tender work, private AI for sensitive data. Systems that do the work, follow your rules, and show their working.",
   keywords: [
     "SBIR",
     "federal funding",
@@ -14,6 +14,10 @@ export const metadata: Metadata = {
     "government contracting",
     "AI agent",
     "audit trail",
+    "AI phone answering",
+    "tender monitoring",
+    "private AI",
+    "AI security testing",
   ],
   icons: {
     icon: "/favicon.png",
@@ -22,7 +26,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Multimode AI — AI agents for work that has rules",
     description:
-    "Federal proposals, grant compliance, sensitive data. Systems that find the work, keep the paperwork straight, and show their working.",
+    "Phone answering for small businesses, funding and tender work, private AI for sensitive data. Systems that do the work, follow your rules, and show their working.",
     url: "https://multimodeai.com",
     siteName: "Multimode AI",
     locale: "en_US",
@@ -32,7 +36,7 @@ export const metadata: Metadata = {
     card: "summary",
     title: "Multimode AI — AI agents for work that has rules",
     description:
-    "Federal proposals, grant compliance, sensitive data. Systems that find the work, keep the paperwork straight, and show their working.",
+    "Phone answering for small businesses, funding and tender work, private AI for sensitive data. Systems that do the work, follow your rules, and show their working.",
   },
 };
 
