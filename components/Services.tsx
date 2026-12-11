@@ -7,6 +7,22 @@ const services: {
   features: Feature[];
 }[] = [
   {
+    title: "private AI",
+    subtitle: "for data that cannot go to outside AI",
+    description:
+      "AI that runs on your own hardware or private cloud, for data that cannot be sent to outside AI services. Healthcare first: patient records and clinical notes, then government records and company files.",
+    features: [
+      "Prototyped an on-prem AI that writes fixes for security flaws; co-inventor on the published US patent application",
+      "Sovereign document-redaction system for government use",
+      "Runs on your own server, with the logs kept on your side",
+      "Audit trails and receipts, not just output",
+      {
+        text: "Kaya Editor: a tool of mine that runs entirely on your machine",
+        href: "/guides/kaya-editor",
+      },
+    ],
+  },
+  {
     title: "phone answering",
     subtitle: "for small businesses that miss calls",
     description:
@@ -26,17 +42,6 @@ const services: {
       "Matched against your real capability, not keywords",
       "Every point linked to the page it came from",
       "Built by someone who has worked on federal proposals",
-    ],
-  },
-  {
-    title: "private AI",
-    subtitle: "when the data cannot leave",
-    description:
-      "AI that runs on machines you control, for work where the data cannot go to an outside provider: government records, patient data, company files.",
-    features: [
-      "Sovereign document-redaction system for government use",
-      "Runs on your own server, with the logs kept on your side",
-      "Audit trails and receipts, not just output",
     ],
   },
   {

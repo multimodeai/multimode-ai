@@ -9,7 +9,7 @@ const steps = [
     number: "02",
     title: "pick a package",
     description:
-      "Start with one of the three packages below, priced up front, scoped with you against your actual workflow. You get working software; I get to build it against real constraints instead of guesses.",
+      "Start with one of the packages below, priced up front and scoped with you, or ask about phone answering and data licensing, which are priced separately. You get working software; I get to build it against real constraints instead of guesses.",
   },
   {
     number: "03",

@@ -19,8 +19,8 @@ export default function Hero() {
               $3.6M+
             </div>
             <div className="text-sm text-warm-gray mt-1">
-              in federal research funding awarded: NASA EPSCoR, Navy SBIR, US
-              Space Force SBIR
+              in federal research funding on projects I worked on (NASA EPSCoR,
+              Navy SBIR, US Space Force SBIR)
             </div>
           </div>
         </div>
