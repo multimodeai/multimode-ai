@@ -3,13 +3,13 @@ const steps = [
     number: "01",
     title: "show me the real thing",
     description:
-      "A call you missed, a tender you chased, a process nobody checks. I want the real thing, not a description of it. Half an hour, no deck.",
+      "A call you missed, a tender you chased, data that cannot leave the building. I want the real thing, not a description of it. Half an hour, no deck.",
   },
   {
     number: "02",
     title: "pick a package",
     description:
-      "Start with one of the packages below, priced up front and scoped with you, or ask about phone answering and data licensing, which are priced separately. You get working software; I get to build it against real constraints instead of guesses.",
+      "Start with one of the packages below, priced up front and scoped with you, or ask about phone answering, data licensing and AI security testing, which are priced separately. You get working software; I get to build it against real constraints instead of guesses.",
   },
   {
     number: "03",

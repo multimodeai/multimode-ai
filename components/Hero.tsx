@@ -8,8 +8,8 @@ export default function Hero() {
           that has rules.
         </h1>
         <p className="text-lg md:text-xl text-warm-gray max-w-2xl mb-10 leading-relaxed">
-          Phone answering for small businesses, funding and tender work, private
-          AI for sensitive data. I build systems that do the work, follow your
+          Private AI for sensitive data, phone answering for small businesses,
+          funding and tender work. I build systems that do the work, follow your
           rules, and <span className="text-charcoal">show their working</span>,
           so you can check what they did instead of trusting them.
         </p>
