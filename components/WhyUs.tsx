@@ -2,7 +2,7 @@ const reasons = [
   {
     title: "I have been through it",
     description:
-      "Proposals I have worked on have won over $5M in federal awards, on a process built to ship 30+ a year. Not a vendor who read about SBIR — I know which parts are genuinely hard, and I will tell you before you pay.",
+      "I have worked on federal proposals myself. Not a vendor who read about SBIR — I know which parts are genuinely hard, and I will tell you before you pay.",
   },
   {
     title: "checkable, not trusted",

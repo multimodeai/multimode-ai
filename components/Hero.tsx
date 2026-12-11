@@ -13,24 +13,6 @@ export default function Hero() {
           <span className="text-charcoal">show their working</span> — so you can
           check what they did instead of trusting them.
         </p>
-        <div className="flex flex-wrap gap-x-10 gap-y-4 mb-10 border-t border-charcoal/10 pt-8 max-w-2xl">
-          <div>
-            <div className="text-2xl md:text-3xl font-semibold tracking-tight tabular-nums">
-              $5M+
-            </div>
-            <div className="text-sm text-warm-gray mt-1">
-              in federal awards won on proposals I have worked on
-            </div>
-          </div>
-          <div>
-            <div className="text-2xl md:text-3xl font-semibold tracking-tight tabular-nums">
-              30+
-            </div>
-            <div className="text-sm text-warm-gray mt-1">
-              proposals a year, on a process I helped streamline
-            </div>
-          </div>
-        </div>
         <div className="flex flex-wrap items-center gap-4">
           <a
             href="#services"
